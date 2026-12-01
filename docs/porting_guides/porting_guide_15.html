@@ -122,14 +122,19 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#porting-custom-scripts">Porting custom scripts</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#networking">Networking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#porting-guide-for-v15-1-0">Porting Guide for v15.1.0</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#major-changes">Major Changes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#deprecated-features">Deprecated Features</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#porting-guide-for-v15-0-0">Porting Guide for v15.0.0</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#added-collections">Added Collections</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#known-issues">Known Issues</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#breaking-changes">Breaking Changes</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#major-changes">Major Changes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id14">Major Changes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#removed-collections">Removed Collections</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#removed-features">Removed Features</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#deprecated-features">Deprecated Features</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id28">Deprecated Features</a></li>
 </ul>
 </li>
 </ul>
@@ -326,23 +331,24 @@
            <div itemprop="articleBody">
              
   <section id="ansible-15-porting-guide">
-<span id="porting-15-guide"></span><h1><a class="toc-backref" href="#id35" role="doc-backlink">Ansible 15 Porting Guide</a><a class="headerlink" href="#ansible-15-porting-guide" title="Link to this heading"></a></h1>
+<span id="porting-15-guide"></span><h1><a class="toc-backref" href="#id41" role="doc-backlink">Ansible 15 Porting Guide</a><a class="headerlink" href="#ansible-15-porting-guide" title="Link to this heading"></a></h1>
 <nav class="contents" id="contents">
 <p class="topic-title">Contents</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#ansible-15-porting-guide" id="id35">Ansible 15 Porting Guide</a></p>
+<li><p><a class="reference internal" href="#ansible-15-porting-guide" id="id41">Ansible 15 Porting Guide</a></p>
 <ul>
-<li><p><a class="reference internal" href="#introduction" id="id36">Introduction</a></p></li>
-<li><p><a class="reference internal" href="#playbook" id="id37">Playbook</a></p></li>
-<li><p><a class="reference internal" href="#engine" id="id38">Engine</a></p></li>
-<li><p><a class="reference internal" href="#plugin-api" id="id39">Plugin API</a></p></li>
-<li><p><a class="reference internal" href="#command-line" id="id40">Command Line</a></p></li>
-<li><p><a class="reference internal" href="#deprecated" id="id41">Deprecated</a></p></li>
-<li><p><a class="reference internal" href="#modules" id="id42">Modules</a></p></li>
-<li><p><a class="reference internal" href="#plugins" id="id43">Plugins</a></p></li>
-<li><p><a class="reference internal" href="#porting-custom-scripts" id="id44">Porting custom scripts</a></p></li>
-<li><p><a class="reference internal" href="#networking" id="id45">Networking</a></p></li>
-<li><p><a class="reference internal" href="#porting-guide-for-v15-0-0" id="id46">Porting Guide for v15.0.0</a></p></li>
+<li><p><a class="reference internal" href="#introduction" id="id42">Introduction</a></p></li>
+<li><p><a class="reference internal" href="#playbook" id="id43">Playbook</a></p></li>
+<li><p><a class="reference internal" href="#engine" id="id44">Engine</a></p></li>
+<li><p><a class="reference internal" href="#plugin-api" id="id45">Plugin API</a></p></li>
+<li><p><a class="reference internal" href="#command-line" id="id46">Command Line</a></p></li>
+<li><p><a class="reference internal" href="#deprecated" id="id47">Deprecated</a></p></li>
+<li><p><a class="reference internal" href="#modules" id="id48">Modules</a></p></li>
+<li><p><a class="reference internal" href="#plugins" id="id49">Plugins</a></p></li>
+<li><p><a class="reference internal" href="#porting-custom-scripts" id="id50">Porting custom scripts</a></p></li>
+<li><p><a class="reference internal" href="#networking" id="id51">Networking</a></p></li>
+<li><p><a class="reference internal" href="#porting-guide-for-v15-1-0" id="id52">Porting Guide for v15.1.0</a></p></li>
+<li><p><a class="reference internal" href="#porting-guide-for-v15-0-0" id="id53">Porting Guide for v15.0.0</a></p></li>
 </ul>
 </li>
 </ul>
@@ -350,7 +356,7 @@
 <p>Ansible 15 is based on Ansible-core 2.22.</p>
 <p>We suggest you read this page along with the <a class="reference external" href="https://github.com/ansible-community/ansible-build-data/blob/main/15/CHANGELOG-v15.md">Ansible 15 Changelog</a> to understand what updates you may need to make.</p>
 <section id="introduction">
-<span id="id1"></span><h2><a class="toc-backref" href="#id36" role="doc-backlink">Introduction</a><a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<span id="id1"></span><h2><a class="toc-backref" href="#id42" role="doc-backlink">Introduction</a><a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
 <p>This release adds secret masking. Ansible now registers known secret values, such as decrypted vault content, <code class="docutils literal notranslate"><span class="pre">no_log</span></code> module options, and prompted passwords, and replaces them with <code class="docutils literal notranslate"><span class="pre">$REDACTED$</span></code> wherever it writes output.
 The values themselves are unchanged, so playbooks keep working with the real data and only the rendered output is masked.</p>
 <p>Most playbooks need no changes. Content that inspected the <code class="docutils literal notranslate"><span class="pre">VALUE_SPECIFIED_IN_NO_LOG_PARAMETER</span></code> placeholder, and modules or plugins that stripped secrets from results by hand, should be reviewed.
@@ -359,7 +365,7 @@ Authors of custom callback plugins should update them to declare support for mas
 See <a class="reference internal" href="../playbook_guide/playbooks_secret_masking.html#playbooks-secret-masking"><span class="std std-ref">Masking secrets in Ansible output</span></a> for the user guide and <a class="reference internal" href="../dev_guide/developing_secret_masking.html#developing-secret-masking"><span class="std std-ref">Handling secrets in modules and plugins</span></a> for the developer guide.</p>
 </section>
 <section id="playbook">
-<span id="id2"></span><h2><a class="toc-backref" href="#id37" role="doc-backlink">Playbook</a><a class="headerlink" href="#playbook" title="Link to this heading"></a></h2>
+<span id="id2"></span><h2><a class="toc-backref" href="#id43" role="doc-backlink">Playbook</a><a class="headerlink" href="#playbook" title="Link to this heading"></a></h2>
 <section id="secret-masking">
 <h3>Secret masking<a class="headerlink" href="#secret-masking" title="Link to this heading"></a></h3>
 <p>Ansible now masks registered secrets in its output. Values such as decrypted vault content, <code class="docutils literal notranslate"><span class="pre">no_log</span></code> module option values, and prompted passwords are replaced with <code class="docutils literal notranslate"><span class="pre">$REDACTED$</span></code> on the screen, in the <code class="docutils literal notranslate"><span class="pre">log_path</span></code> log file, in callback output, and in module logs on the managed node. The values themselves are unchanged and remain usable by tasks. Use the new <code class="docutils literal notranslate"><span class="pre">register_secret</span></code> filter to register your own values and the <code class="docutils literal notranslate"><span class="pre">mask_secrets</span></code> filter to redact registered secrets from a string. See <a class="reference internal" href="../playbook_guide/playbooks_secret_masking.html#playbooks-secret-masking"><span class="std std-ref">Masking secrets in Ansible output</span></a> for details, including how secrets are matched and the limitations of masking.</p>
@@ -380,7 +386,7 @@ See <a class="reference internal" href="../playbook_guide/playbooks_secret_maski
 </section>
 </section>
 <section id="engine">
-<span id="id3"></span><h2><a class="toc-backref" href="#id38" role="doc-backlink">Engine</a><a class="headerlink" href="#engine" title="Link to this heading"></a></h2>
+<span id="id3"></span><h2><a class="toc-backref" href="#id44" role="doc-backlink">Engine</a><a class="headerlink" href="#engine" title="Link to this heading"></a></h2>
 <section id="id4">
 <h3>Secret masking<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
 <p>Masking is applied at the points where data leaves Ansible rather than to the data itself:</p>
@@ -398,7 +404,7 @@ Masking also only covers messages Ansible writes through <code class="docutils l
 </section>
 </section>
 <section id="plugin-api">
-<span id="id5"></span><h2><a class="toc-backref" href="#id39" role="doc-backlink">Plugin API</a><a class="headerlink" href="#plugin-api" title="Link to this heading"></a></h2>
+<span id="id5"></span><h2><a class="toc-backref" href="#id45" role="doc-backlink">Plugin API</a><a class="headerlink" href="#plugin-api" title="Link to this heading"></a></h2>
 <section id="secret-masking-api">
 <h3>Secret masking API<a class="headerlink" href="#secret-masking-api" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -473,14 +479,14 @@ See <a class="reference internal" href="../dev_guide/developing_secret_masking.h
 </section>
 </section>
 <section id="command-line">
-<span id="id7"></span><h2><a class="toc-backref" href="#id40" role="doc-backlink">Command Line</a><a class="headerlink" href="#command-line" title="Link to this heading"></a></h2>
+<span id="id7"></span><h2><a class="toc-backref" href="#id46" role="doc-backlink">Command Line</a><a class="headerlink" href="#command-line" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Passwords entered for <code class="docutils literal notranslate"><span class="pre">--ask-pass</span></code>, <code class="docutils literal notranslate"><span class="pre">--ask-become-pass</span></code>, and <code class="docutils literal notranslate"><span class="pre">--ask-vault-pass</span></code> are registered as secrets and masked in output.</p></li>
 <li><p>Values entered for a <code class="docutils literal notranslate"><span class="pre">vars_prompt</span></code> with <code class="docutils literal notranslate"><span class="pre">private:</span> <span class="pre">true</span></code> (the default) are registered as secrets and masked in output.</p></li>
 </ul>
 </section>
 <section id="deprecated">
-<span id="id8"></span><h2><a class="toc-backref" href="#id41" role="doc-backlink">Deprecated</a><a class="headerlink" href="#deprecated" title="Link to this heading"></a></h2>
+<span id="id8"></span><h2><a class="toc-backref" href="#id47" role="doc-backlink">Deprecated</a><a class="headerlink" href="#deprecated" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">ansible.module_utils.basic.heuristic_log_sanitize()</span></code> is deprecated and will be removed in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code> 2.25. Secret values are now masked automatically. Use the <code class="docutils literal notranslate"><span class="pre">ansible.module_utils.secrets</span></code> API to handle secrets manually.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ansible.module_utils.common.parameters.remove_values()</span></code> and <code class="docutils literal notranslate"><span class="pre">sanitize_keys()</span></code> are deprecated and will be removed in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code> 2.25. Secret values are now masked automatically. Use the <code class="docutils literal notranslate"><span class="pre">ansible.module_utils.secrets</span></code> API to handle secrets manually.</p></li>
@@ -494,7 +500,7 @@ When failure inference is removed in <code class="docutils literal notranslate">
 </section>
 </section>
 <section id="modules">
-<span id="id9"></span><h2><a class="toc-backref" href="#id42" role="doc-backlink">Modules</a><a class="headerlink" href="#modules" title="Link to this heading"></a></h2>
+<span id="id9"></span><h2><a class="toc-backref" href="#id48" role="doc-backlink">Modules</a><a class="headerlink" href="#modules" title="Link to this heading"></a></h2>
 <section id="modules-removed">
 <h3>Modules removed<a class="headerlink" href="#modules-removed" title="Link to this heading"></a></h3>
 <p>The following modules no longer exist:</p>
@@ -520,7 +526,7 @@ Modules that pass a secret on the command line or embed one in a URL, where that
 </section>
 </section>
 <section id="plugins">
-<h2><a class="toc-backref" href="#id43" role="doc-backlink">Plugins</a><a class="headerlink" href="#plugins" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id49" role="doc-backlink">Plugins</a><a class="headerlink" href="#plugins" title="Link to this heading"></a></h2>
 <section id="noteworthy-plugin-changes">
 <h3>Noteworthy plugin changes<a class="headerlink" href="#noteworthy-plugin-changes" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -542,17 +548,70 @@ Modules that pass a secret on the command line or embed one in a URL, where that
 </section>
 </section>
 <section id="porting-custom-scripts">
-<h2><a class="toc-backref" href="#id44" role="doc-backlink">Porting custom scripts</a><a class="headerlink" href="#porting-custom-scripts" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id50" role="doc-backlink">Porting custom scripts</a><a class="headerlink" href="#porting-custom-scripts" title="Link to this heading"></a></h2>
 <p>No notable changes</p>
 </section>
 <section id="networking">
-<h2><a class="toc-backref" href="#id45" role="doc-backlink">Networking</a><a class="headerlink" href="#networking" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id51" role="doc-backlink">Networking</a><a class="headerlink" href="#networking" title="Link to this heading"></a></h2>
 <p>Secret masking does not apply to the messages logged by the <code class="docutils literal notranslate"><span class="pre">persistent_log_messages</span></code> option.
 Persistent connections run in a separate <code class="docutils literal notranslate"><span class="pre">ansible-connection</span></code> process that does not receive the secrets registered by the controller, so passwords and other sensitive configuration sent over the connection are written to the log in plain text.
 Only enable this option while debugging and treat the resulting log as sensitive.</p>
 </section>
+<section id="porting-guide-for-v15-1-0">
+<h2><a class="toc-backref" href="#id52" role="doc-backlink">Porting Guide for v15.1.0</a><a class="headerlink" href="#porting-guide-for-v15-1-0" title="Link to this heading"></a></h2>
+<section id="major-changes">
+<h3>Major Changes<a class="headerlink" href="#major-changes" title="Link to this heading"></a></h3>
+<section id="community-zabbix">
+<h4>community.zabbix<a class="headerlink" href="#community-zabbix" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>zabbix_agent role - add support for Zabbix 8.0 LTS. When <code class="docutils literal notranslate"><span class="pre">zabbix_agent_version</span></code> is not set, the role now installs 8.0 instead of 7.4 where supported. Pin <code class="docutils literal notranslate"><span class="pre">zabbix_agent_version</span></code> to keep the previous version.</p></li>
+<li><p>zabbix_javagateway role - add support for Zabbix 8.0 LTS. When <code class="docutils literal notranslate"><span class="pre">zabbix_javagateway_version</span></code> is not set, the role now installs 8.0 instead of 7.4 where supported. Pin <code class="docutils literal notranslate"><span class="pre">zabbix_javagateway_version</span></code> to keep the previous version.</p></li>
+<li><p>zabbix_proxy role - add support for Zabbix 8.0 LTS. When <code class="docutils literal notranslate"><span class="pre">zabbix_proxy_version</span></code> is not set, the role now installs 8.0 instead of 7.4 where supported. Pin <code class="docutils literal notranslate"><span class="pre">zabbix_proxy_version</span></code> to keep the previous version.</p></li>
+<li><p>zabbix_server role - add support for Zabbix 8.0 LTS. When <code class="docutils literal notranslate"><span class="pre">zabbix_server_version</span></code> is not set, the role now installs 8.0 instead of 7.4 where supported. Pin <code class="docutils literal notranslate"><span class="pre">zabbix_server_version</span></code> to keep the previous version.</p></li>
+<li><p>zabbix_web role - add support for Zabbix 8.0 LTS. When <code class="docutils literal notranslate"><span class="pre">zabbix_web_version</span></code> is not set, the role now installs 8.0 instead of 7.4 where supported. Pin <code class="docutils literal notranslate"><span class="pre">zabbix_web_version</span></code> to keep the previous version.</p></li>
+<li><p>zabbix_web_service role - add support for Zabbix 8.0 LTS. When <code class="docutils literal notranslate"><span class="pre">zabbix_web_service_version</span></code> is not set, the role now installs 8.0 instead of 7.4 where supported. Pin <code class="docutils literal notranslate"><span class="pre">zabbix_web_service_version</span></code> to keep the previous version.</p></li>
+</ul>
+</section>
+<section id="netapp-ontap">
+<h4>netapp.ontap<a class="headerlink" href="#netapp-ontap" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>na_ontap_ems_destination - GCNV support added to the module.</p></li>
+<li><p>na_ontap_job_schedule - GCNV support added to the module.</p></li>
+<li><p>na_ontap_name_service_switch - GCNV support added to the module.</p></li>
+<li><p>na_ontap_nfs - GCNV support added to the module.</p></li>
+<li><p>na_ontap_qos_policy_group - GCNV support added to the module.</p></li>
+<li><p>na_ontap_security_ipsec_ca_certificate - AWS Lambda support added to the module.</p></li>
+<li><p>na_ontap_snapmirror_policy - GCNV support added to the module.</p></li>
+</ul>
+</section>
+</section>
+<section id="deprecated-features">
+<h3>Deprecated Features<a class="headerlink" href="#deprecated-features" title="Link to this heading"></a></h3>
+<section id="community-general">
+<h4>community.general<a class="headerlink" href="#community-general" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>xattr - the states <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">all</span></code>, and <code class="docutils literal notranslate"><span class="pre">keys</span></code>, and the default value <code class="docutils literal notranslate"><span class="pre">read</span></code> of the <code class="docutils literal notranslate"><span class="pre">state</span></code> option, are deprecated and will be removed in community.general 17.0.0; use <code class="docutils literal notranslate"><span class="pre">community.general.xattr_info</span></code> instead (<a class="reference external" href="https://github.com/ansible-collections/community.general/issues/9317">https://github.com/ansible-collections/community.general/issues/9317</a>, <a class="reference external" href="https://github.com/ansible-collections/community.general/pull/13211">https://github.com/ansible-collections/community.general/pull/13211</a>).</p></li>
+</ul>
+</section>
+<section id="id10">
+<h4>community.zabbix<a class="headerlink" href="#id10" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>zabbix_agent - Deprecated the platform-specific download variables <code class="docutils literal notranslate"><span class="pre">zabbix_agent_win_package</span></code>, <code class="docutils literal notranslate"><span class="pre">zabbix_agent_win_download_url</span></code>, <code class="docutils literal notranslate"><span class="pre">zabbix_mac_package</span></code> and <code class="docutils literal notranslate"><span class="pre">zabbix_mac_download_link</span></code> in favor of <code class="docutils literal notranslate"><span class="pre">zabbix_agent_download_url</span></code> (<a class="reference external" href="https://github.com/ansible-collections/community.zabbix/pull/1788">https://github.com/ansible-collections/community.zabbix/pull/1788</a>).</p></li>
+<li><p>zabbix_agent - <code class="docutils literal notranslate"><span class="pre">zabbix_agent_logfile</span></code> is deprecated in favor of <code class="docutils literal notranslate"><span class="pre">zabbix_agent_log_file</span></code> (<a class="reference external" href="https://github.com/ansible-collections/community.zabbix/pull/1800">https://github.com/ansible-collections/community.zabbix/pull/1800</a>).</p></li>
+<li><p>zabbix_agent, zabbix_javagateway, zabbix_proxy, zabbix_server and zabbix_web roles - <code class="docutils literal notranslate"><span class="pre">enable_version_check</span></code> is deprecated and will be removed in community.zabbix 5.0.0. Use the role-specific <code class="docutils literal notranslate"><span class="pre">zabbix_agent_version_check</span></code>, <code class="docutils literal notranslate"><span class="pre">zabbix_javagateway_version_check</span></code>, <code class="docutils literal notranslate"><span class="pre">zabbix_proxy_version_check</span></code>, <code class="docutils literal notranslate"><span class="pre">zabbix_server_version_check</span></code> or <code class="docutils literal notranslate"><span class="pre">zabbix_web_version_check</span></code> instead (<a class="reference external" href="https://github.com/ansible-collections/community.zabbix/issues/1755">https://github.com/ansible-collections/community.zabbix/issues/1755</a>).</p></li>
+</ul>
+</section>
+<section id="vmware-vmware-rest">
+<h4>vmware.vmware_rest<a class="headerlink" href="#vmware-vmware-rest" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>vcenter_vm_hardware - the module has been deprecated in favor of <code class="docutils literal notranslate"><span class="pre">vmware.vmware.vm_hardware_version</span></code> and will be removed in vmware.vmware_rest 6.0.0.</p></li>
+<li><p>vcenter_vm_hardware_info - the module has been deprecated in favor of <code class="docutils literal notranslate"><span class="pre">vmware.vmware.vm_hardware_version_info</span></code> and will be removed in vmware.vmware_rest 6.0.0.</p></li>
+</ul>
+</section>
+</section>
+</section>
 <section id="porting-guide-for-v15-0-0">
-<h2><a class="toc-backref" href="#id46" role="doc-backlink">Porting Guide for v15.0.0</a><a class="headerlink" href="#porting-guide-for-v15-0-0" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id53" role="doc-backlink">Porting Guide for v15.0.0</a><a class="headerlink" href="#porting-guide-for-v15-0-0" title="Link to this heading"></a></h2>
 <section id="added-collections">
 <h3>Added Collections<a class="headerlink" href="#added-collections" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -572,8 +631,8 @@ Only enable this option while debugging and treat the resulting log as sensitive
 </section>
 <section id="breaking-changes">
 <h3>Breaking Changes<a class="headerlink" href="#breaking-changes" title="Link to this heading"></a></h3>
-<section id="id10">
-<h4>Ansible-core<a class="headerlink" href="#id10" title="Link to this heading"></a></h4>
+<section id="id11">
+<h4>Ansible-core<a class="headerlink" href="#id11" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>AnsibleModule - <code class="docutils literal notranslate"><span class="pre">log()</span></code> and the automatic invocation logging now only redact values registered as secrets (such as <code class="docutils literal notranslate"><span class="pre">no_log</span></code> option values) and no longer apply the <code class="docutils literal notranslate"><span class="pre">heuristic_log_sanitize()</span></code> heuristics, for example <code class="docutils literal notranslate"><span class="pre">user:password&#64;host</span></code> in URLs is no longer rewritten unless the password is a registered secret. <code class="docutils literal notranslate"><span class="pre">no_log</span></code> and password-like options are logged as <code class="docutils literal notranslate"><span class="pre">$REDACTED$</span></code> instead of <code class="docutils literal notranslate"><span class="pre">NOT_LOGGING_PARAMETER</span></code> or <code class="docutils literal notranslate"><span class="pre">NOT_LOGGING_PASSWORD</span></code>.</p></li>
 <li><p>AnsibleModule - <code class="docutils literal notranslate"><span class="pre">run_command()</span></code> no longer rewrites the <code class="docutils literal notranslate"><span class="pre">cmd</span></code> value in a failure result to replace password-like arguments (such as <code class="docutils literal notranslate"><span class="pre">--password=...</span></code>) with <code class="docutils literal notranslate"><span class="pre">********</span></code>, and the <code class="docutils literal notranslate"><span class="pre">msg</span></code> value is no longer passed through <code class="docutils literal notranslate"><span class="pre">heuristic_log_sanitize()</span></code>. Registered secrets in these values are still redacted in output. Modules that pass a secret on the command line which is not a <code class="docutils literal notranslate"><span class="pre">no_log</span></code> option should register it with <code class="docutils literal notranslate"><span class="pre">ansible.module_utils.secrets.register_secret()</span></code>.</p></li>
@@ -635,8 +694,8 @@ Only enable this option while debugging and treat the resulting log as sensitive
 <li><p>waf_web_acl - This module has been removed following the retirement of AWS WAF Classic. Please migrate to AWS WAF (WAFv2) modules (<a class="reference external" href="https://github.com/ansible-collections/community.aws/pull/2413">https://github.com/ansible-collections/community.aws/pull/2413</a>).</p></li>
 </ul>
 </section>
-<section id="community-general">
-<h4>community.general<a class="headerlink" href="#community-general" title="Link to this heading"></a></h4>
+<section id="id12">
+<h4>community.general<a class="headerlink" href="#id12" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>pfexec become plugin - the default for <code class="docutils literal notranslate"><span class="pre">wrap_exe</span></code> changed from <code class="docutils literal notranslate"><span class="pre">false</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code> (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/12891">https://github.com/ansible-collections/community.general/pull/12891</a>).</p></li>
 </ul>
@@ -698,8 +757,8 @@ Only enable this option while debugging and treat the resulting log as sensitive
 <li><p>convert2rhel role - The <code class="docutils literal notranslate"><span class="pre">foreman_convert2rhel_content_view</span></code> variable was replaced by <code class="docutils literal notranslate"><span class="pre">foreman_convert2rhel_content_view_environments</span></code> to support Katello 5.0 which removed the old CV API. This breaks compatibility with Katello older than 4.15.</p></li>
 </ul>
 </section>
-<section id="vmware-vmware-rest">
-<h4>vmware.vmware_rest<a class="headerlink" href="#vmware-vmware-rest" title="Link to this heading"></a></h4>
+<section id="id13">
+<h4>vmware.vmware_rest<a class="headerlink" href="#id13" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>appliance_monitoring_query - The <code class="docutils literal notranslate"><span class="pre">interval</span></code>, <code class="docutils literal notranslate"><span class="pre">function</span></code>, <code class="docutils literal notranslate"><span class="pre">start_time</span></code> and <code class="docutils literal notranslate"><span class="pre">end_time</span></code> parameters have been grouped under a new required <code class="docutils literal notranslate"><span class="pre">item</span></code> dictionary parameter to match the vSphere 9.1.0 API specification. The module will not work with older versions of the API.</p></li>
 <li><p>appliance_networking_interfaces_ipv4 - The <code class="docutils literal notranslate"><span class="pre">state</span></code> parameter now accepts <code class="docutils literal notranslate"><span class="pre">present</span></code> instead of <code class="docutils literal notranslate"><span class="pre">set</span></code>. Playbooks that explicitly set <code class="docutils literal notranslate"><span class="pre">state:</span> <span class="pre">set</span></code> must be updated to <code class="docutils literal notranslate"><span class="pre">state:</span> <span class="pre">present</span></code>.</p></li>
@@ -714,10 +773,10 @@ Only enable this option while debugging and treat the resulting log as sensitive
 </ul>
 </section>
 </section>
-<section id="major-changes">
-<h3>Major Changes<a class="headerlink" href="#major-changes" title="Link to this heading"></a></h3>
-<section id="id11">
-<h4>Ansible-core<a class="headerlink" href="#id11" title="Link to this heading"></a></h4>
+<section id="id14">
+<h3>Major Changes<a class="headerlink" href="#id14" title="Link to this heading"></a></h3>
+<section id="id15">
+<h4>Ansible-core<a class="headerlink" href="#id15" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Secret masking - Ansible now automatically redacts known secret values from the output it generates, such as <code class="docutils literal notranslate"><span class="pre">display</span></code> output (including verbose, warning, deprecation, and error output), module logging, and task results passed to callback plugins. Masking is non-destructive; the real value remains available to tasks, conditionals, and registered variables, only the rendered output is redacted with <code class="docutils literal notranslate"><span class="pre">$REDACTED$</span></code>.</p></li>
 <li><p>Secret masking - add the <code class="docutils literal notranslate"><span class="pre">ansible.module_utils.secrets</span></code> public API for working with secrets manually. It provides <code class="docutils literal notranslate"><span class="pre">register_secret</span></code> and <code class="docutils literal notranslate"><span class="pre">register_secrets</span></code> to register values that should be redacted from masked output, and <code class="docutils literal notranslate"><span class="pre">mask_secrets</span></code> to redact any registered secrets from a string. The API can be used on the controller and in Python modules; the new <code class="docutils literal notranslate"><span class="pre">Ansible.Secrets</span></code> C# module_util provides the equivalent <code class="docutils literal notranslate"><span class="pre">[Ansible.Secrets.SecretMasker]::RegisterSecret()</span></code> and <code class="docutils literal notranslate"><span class="pre">MaskString()</span></code> methods for PowerShell modules. Secrets registered inside a module or worker process are propagated back to the controller so they are also masked there.</p></li>
@@ -735,7 +794,7 @@ Only enable this option while debugging and treat the resulting log as sensitive
 <section id="cisco-aci">
 <h4>cisco.aci<a class="headerlink" href="#cisco-aci" title="Link to this heading"></a></h4>
 <ul class="simple">
-<li><p>Change aci_rest to support non-MIT API endpoints such as /api/workflows/<em>, returning responses under data instead of imdata and totalCount for any path outside /api/[node/]mo/</em> and /api/[node/]class/<a href="#id12"><span class="problematic" id="id13">*</span></a>, including paths ending in .json or .xml.</p></li>
+<li><p>Change aci_rest to support non-MIT API endpoints such as /api/workflows/<em>, returning responses under data instead of imdata and totalCount for any path outside /api/[node/]mo/</em> and /api/[node/]class/<a href="#id16"><span class="problematic" id="id17">*</span></a>, including paths ending in .json or .xml.</p></li>
 <li><p>Remove the aci_l4l7_concrete_interface_attach module redirect, use aci_l4l7_concrete_interface_attachment instead.</p></li>
 <li><p>Remove the aci_l4l7_device_selection_if_context module redirect, use aci_l4l7_device_selection_interface_context instead.</p></li>
 <li><p>Remove the aci_l4l7_policy_based_redirect_dest module redirect, use aci_l4l7_policy_based_redirect_destination instead.</p></li>
@@ -750,8 +809,8 @@ Only enable this option while debugging and treat the resulting log as sensitive
 <li><p>clickhouse_named_collection - new module to add/modify/delete named collections in database.</p></li>
 </ul>
 </section>
-<section id="id14">
-<h4>community.vmware<a class="headerlink" href="#id14" title="Link to this heading"></a></h4>
+<section id="id18">
+<h4>community.vmware<a class="headerlink" href="#id18" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Bump required <code class="docutils literal notranslate"><span class="pre">vmware.vmware</span></code> collection version to 2.10.0 (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/pull/2568">https://github.com/ansible-collections/community.vmware/pull/2568</a>).</p></li>
 </ul>
@@ -780,8 +839,8 @@ Only enable this option while debugging and treat the resulting log as sensitive
 <li><p>Updated the Q&amp;A for importing a certificate in the fortios_certificate_remote module.</p></li>
 </ul>
 </section>
-<section id="netapp-ontap">
-<h4>netapp.ontap<a class="headerlink" href="#netapp-ontap" title="Link to this heading"></a></h4>
+<section id="id19">
+<h4>netapp.ontap<a class="headerlink" href="#id19" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>na_ontap_active_directory - AWS Lambda support added to the module.</p></li>
 <li><p>na_ontap_active_directory_domain_controllers - AWS Lambda support added to the module.</p></li>
@@ -845,8 +904,8 @@ Only enable this option while debugging and treat the resulting log as sensitive
 <li><p>ci - integration tests now run against both Splunk Server 9.4 and 10.4 with Enterprise Security (ES), providing full coverage across supported major versions and catching regressions against real Splunk ES instances.</p></li>
 </ul>
 </section>
-<section id="id15">
-<h4>vmware.vmware_rest<a class="headerlink" href="#id15" title="Link to this heading"></a></h4>
+<section id="id20">
+<h4>vmware.vmware_rest<a class="headerlink" href="#id20" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Update minimum required ansible-core version to 2.16 in meta/runtime.yml</p></li>
 <li><p>vcenter_vm_guest_filesystem_directories - The module now raises an error when the vSphere API request fails (for example when creating a directory that already exists) instead of silently returning a successful, unchanged result. Playbooks that relied on the previous behavior should handle the failure explicitly.</p></li>
@@ -871,8 +930,8 @@ The collection has violated the inclusion requirements multiple times, including
 See <a class="reference external" href="https://docs.ansible.com/projects/ansible/devel/community/collection_contributors/collection_package_removal.html#collections-not-satisfying-the-collection-requirements">Collections Removal Process for collections not satisfying the collection requirements</a> for more details (<a class="reference external" href="https://forum.ansible.com/t/45816">https://forum.ansible.com/t/45816</a>).
 Users can still install this collection with <code class="docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">install</span> <span class="pre">cyberark.pas</span></code>.</p></li>
 </ul>
-<section id="id16">
-<h4>Ansible-core<a class="headerlink" href="#id16" title="Link to this heading"></a></h4>
+<section id="id21">
+<h4>Ansible-core<a class="headerlink" href="#id21" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Remove deprecated <code class="docutils literal notranslate"><span class="pre">ANSIBLE_CONNECTION_PATH</span></code> option</p></li>
 <li><p>Remove deprecated <code class="docutils literal notranslate"><span class="pre">DEFAULT_LIBVIRT_LXC_NOSECLABEL</span></code> option.</p></li>
@@ -887,8 +946,8 @@ Users can still install this collection with <code class="docutils literal notra
 <li><p>Remove mso_schema_template_deploy module: use ndo_template_deploy instead.</p></li>
 </ul>
 </section>
-<section id="id17">
-<h4>community.general<a class="headerlink" href="#id17" title="Link to this heading"></a></h4>
+<section id="id22">
+<h4>community.general<a class="headerlink" href="#id22" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>The collection no longer supports ansible-core 2.18. It requires at least ansible-core 2.19.0+ (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/12891">https://github.com/ansible-collections/community.general/pull/12891</a>).</p></li>
 <li><p>jboss - the deprecated module has been removed. Please migrate to the role middleware_automation.wildfly.wildfly_app_deploy instead (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/12891">https://github.com/ansible-collections/community.general/pull/12891</a>).</p></li>
@@ -933,8 +992,8 @@ Users can still install this collection with <code class="docutils literal notra
 <li><p>puppet - the deprecated <code class="docutils literal notranslate"><span class="pre">timeout</span></code> option has been removed. Use the task-level <code class="docutils literal notranslate"><span class="pre">timeout</span></code> instead (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/12891">https://github.com/ansible-collections/community.general/pull/12891</a>).</p></li>
 </ul>
 </section>
-<section id="id18">
-<h4>community.postgresql<a class="headerlink" href="#id18" title="Link to this heading"></a></h4>
+<section id="id23">
+<h4>community.postgresql<a class="headerlink" href="#id23" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>postgresql modules - the <code class="docutils literal notranslate"><span class="pre">login</span></code>, <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">unix_socket</span></code> and <code class="docutils literal notranslate"><span class="pre">port</span></code> aliases have been removed in <code class="docutils literal notranslate"><span class="pre">community.postgresql</span> <span class="pre">5.0.0</span></code>. Use the <code class="docutils literal notranslate"><span class="pre">login_user</span></code>, <code class="docutils literal notranslate"><span class="pre">login_host</span></code>, <code class="docutils literal notranslate"><span class="pre">login_unix_socket</span></code> and <code class="docutils literal notranslate"><span class="pre">login_port</span></code> options instead (<a class="reference external" href="https://github.com/ansible-collections/community.postgresql/issues/847">https://github.com/ansible-collections/community.postgresql/issues/847</a>).</p></li>
 <li><p>postgresql_copy - the <code class="docutils literal notranslate"><span class="pre">db</span></code> alias of the <code class="docutils literal notranslate"><span class="pre">login_db</span></code> option has been removed. Use the <code class="docutils literal notranslate"><span class="pre">login_db</span></code> option instead (<a class="reference external" href="https://github.com/ansible-collections/community.postgresql/issues/831">https://github.com/ansible-collections/community.postgresql/issues/831</a>).</p></li>
@@ -963,8 +1022,8 @@ Users can still install this collection with <code class="docutils literal notra
 <li><p>postgresql_user_obj_stat_info - the <code class="docutils literal notranslate"><span class="pre">db</span></code> alias of the <code class="docutils literal notranslate"><span class="pre">login_db</span></code> option has been removed. Use the <code class="docutils literal notranslate"><span class="pre">login_db</span></code> option instead (<a class="reference external" href="https://github.com/ansible-collections/community.postgresql/issues/831">https://github.com/ansible-collections/community.postgresql/issues/831</a>).</p></li>
 </ul>
 </section>
-<section id="id19">
-<h4>community.vmware<a class="headerlink" href="#id19" title="Link to this heading"></a></h4>
+<section id="id24">
+<h4>community.vmware<a class="headerlink" href="#id24" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>module_utils.vm_device_helper - The deprecated <code class="docutils literal notranslate"><span class="pre">PyVmomiDeviceHelper.is_nvdimm_controller</span></code> method has been removed (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/pull/2314">https://github.com/ansible-collections/community.vmware/pull/2314</a>).</p></li>
 <li><p>module_utils.vm_device_helper - The deprecated <code class="docutils literal notranslate"><span class="pre">PyVmomiDeviceHelper.is_nvdimm_device</span></code> method has been removed (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/pull/2314">https://github.com/ansible-collections/community.vmware/pull/2314</a>).</p></li>
@@ -991,8 +1050,8 @@ Users can still install this collection with <code class="docutils literal notra
 <li><p>vmware_vm_inventory - The deprecated inventory plugin has been removed. Use <code class="docutils literal notranslate"><span class="pre">vmware.vmware.vms</span></code> instead (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/issues/2292">https://github.com/ansible-collections/community.vmware/issues/2292</a>).</p></li>
 </ul>
 </section>
-<section id="id20">
-<h4>dellemc.openmanage<a class="headerlink" href="#id20" title="Link to this heading"></a></h4>
+<section id="id25">
+<h4>dellemc.openmanage<a class="headerlink" href="#id25" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>dellemc_configure_idrac_eventing - Use idrac_attributes as alternative.</p></li>
 <li><p>dellemc_configure_idrac_services - Use idrac_attributes as alternative.</p></li>
@@ -1004,8 +1063,8 @@ Users can still install this collection with <code class="docutils literal notra
 <li><p>idrac_timezone_ntp - Use idrac_attributes as alternative.</p></li>
 </ul>
 </section>
-<section id="id21">
-<h4>hetzner.hcloud<a class="headerlink" href="#id21" title="Link to this heading"></a></h4>
+<section id="id26">
+<h4>hetzner.hcloud<a class="headerlink" href="#id26" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>hcloud inventory - The deprecated <code class="docutils literal notranslate"><span class="pre">hcloud_datacenter</span></code> host variable was removed. Please use the <code class="docutils literal notranslate"><span class="pre">hcloud_location</span></code> host variable instead.</p></li>
 <li><p>network_info - The deprecated <code class="docutils literal notranslate"><span class="pre">hcloud_network_info[].servers[].datacenter</span></code> return value was removed. Please use the <code class="docutils literal notranslate"><span class="pre">hcloud_network_info[].servers[].location</span></code> return value instead.</p></li>
@@ -1023,8 +1082,8 @@ Users can still install this collection with <code class="docutils literal notra
 <li><p>The deprecated routing to module names with <code class="docutils literal notranslate"><span class="pre">cs_</span></code> prefix has been removed. Use the new module names instead.</p></li>
 </ul>
 </section>
-<section id="id22">
-<h4>vmware.vmware_rest<a class="headerlink" href="#id22" title="Link to this heading"></a></h4>
+<section id="id27">
+<h4>vmware.vmware_rest<a class="headerlink" href="#id27" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>appliance_access_consolecli - The deprecated module has been removed (<a class="reference external" href="https://github.com/ansible-collections/vmware.vmware_rest/pull/648">https://github.com/ansible-collections/vmware.vmware_rest/pull/648</a>)</p></li>
 <li><p>appliance_access_consolecli_info - The deprecated module has been removed (<a class="reference external" href="https://github.com/ansible-collections/vmware.vmware_rest/pull/648">https://github.com/ansible-collections/vmware.vmware_rest/pull/648</a>)</p></li>
@@ -1092,8 +1151,8 @@ Users can still install this collection with <code class="docutils literal notra
 </ul>
 </section>
 </section>
-<section id="deprecated-features">
-<h3>Deprecated Features<a class="headerlink" href="#deprecated-features" title="Link to this heading"></a></h3>
+<section id="id28">
+<h3>Deprecated Features<a class="headerlink" href="#id28" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>The cisco.ucs collection will be removed from Ansible 16.
 There is no active development happening on the collection. This has moved to cisco.intersight which is also part of the ACP.
@@ -1114,8 +1173,8 @@ No CI runs / sanity tests for 10 months.
 See <a class="reference external" href="https://docs.ansible.com/projects/ansible/devel/community/collection_contributors/collection_package_removal.html#collections-not-satisfying-the-collection-requirements">Collections Removal Process for collections not satisfying the collection requirements</a> for more details, including for how this can be cancelled (<a class="reference external" href="https://forum.ansible.com/t/46085">https://forum.ansible.com/t/46085</a>).
 After removal, users can still install this collection with <code class="docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">install</span> <span class="pre">dellemc.unity</span></code>.</p></li>
 </ul>
-<section id="id23">
-<h4>Ansible-core<a class="headerlink" href="#id23" title="Link to this heading"></a></h4>
+<section id="id29">
+<h4>Ansible-core<a class="headerlink" href="#id29" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>AGNOSTIC_BECOME_PROMPT setting, no external tools should need this any more.</p></li>
 <li><p>Deprecate is_module in get_docstring API in favor of passing <code class="docutils literal notranslate"><span class="pre">plugin_type='module'</span></code>.</p></li>
@@ -1128,14 +1187,14 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>task result - Returning <code class="docutils literal notranslate"><span class="pre">skipped</span></code> from a module or action plugin is deprecated and will be removed in ansible-core 2.25. Use task-level conditionals (<code class="docutils literal notranslate"><span class="pre">when:</span></code>) to control execution.</p></li>
 </ul>
 </section>
-<section id="id24">
-<h4>amazon.aws<a class="headerlink" href="#id24" title="Link to this heading"></a></h4>
+<section id="id30">
+<h4>amazon.aws<a class="headerlink" href="#id30" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Collection - Support for Python 3.9 is deprecated and will be removed in a release after 2027-04-01, following AWS SDK for Python’s end of support for Python 3.9 in April 2026 (<a class="reference external" href="https://github.com/ansible-collections/amazon.aws/pull/2922">https://github.com/ansible-collections/amazon.aws/pull/2922</a>).</p></li>
 </ul>
 </section>
-<section id="id25">
-<h4>cisco.mso<a class="headerlink" href="#id25" title="Link to this heading"></a></h4>
+<section id="id31">
+<h4>cisco.mso<a class="headerlink" href="#id31" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Deprecate mso_backup module: no longer functional on Nexus Dashboard 3.2+ (NDO 4.4+) and will be removed in v4.0.0.</p></li>
 <li><p>Deprecate mso_backup_schedule module: no longer functional on Nexus Dashboard 3.2+ (NDO 4.4+) and will be removed in v4.0.0.</p></li>
@@ -1167,14 +1226,14 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>Deprecate the users and remote_users options in mso_tenant module: on Nexus Dashboard 4.2+ (NDO 5.2+) user associations are derived from tenant domain membership; the options will be removed in v4.0.0.</p></li>
 </ul>
 </section>
-<section id="id26">
-<h4>community.aws<a class="headerlink" href="#id26" title="Link to this heading"></a></h4>
+<section id="id32">
+<h4>community.aws<a class="headerlink" href="#id32" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>inspector_target - The module has been deprecated as Amazon has retired the <code class="docutils literal notranslate"><span class="pre">Amazon</span> <span class="pre">Inspector</span> <span class="pre">Classic</span></code> service on May 20, 2026 (Complete End of Life), revoking access to its console, APIs, and associated resources. The module will be removed in version 12.0.0 (<a class="reference external" href="https://github.com/ansible-collections/community.aws/pull/2485">https://github.com/ansible-collections/community.aws/pull/2485</a>).</p></li>
 </ul>
 </section>
-<section id="id27">
-<h4>community.clickhouse<a class="headerlink" href="#id27" title="Link to this heading"></a></h4>
+<section id="id33">
+<h4>community.clickhouse<a class="headerlink" href="#id33" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>clickhouse_db - deprecate pre 22.x handling code for comments (<a class="reference external" href="https://github.com/ansible-collections/community.clickhouse/issues/217">https://github.com/ansible-collections/community.clickhouse/issues/217</a>).</p></li>
 <li><p>clickhouse_role - list based settings and profiles are marked as deprecated and sheduled for removal in 3.0.0 (<a class="reference external" href="https://github.com/ansible-collections/community.clickhouse/issues/218">https://github.com/ansible-collections/community.clickhouse/issues/218</a>).</p></li>
@@ -1210,8 +1269,8 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>wait_for_txt - the return value <code class="docutils literal notranslate"><span class="pre">records[].values</span></code> is deprecated and will be removed from community.dns 5.0.0. Use <code class="docutils literal notranslate"><span class="pre">records[].entries</span></code> instead, which has been available for some time (<a class="reference external" href="https://github.com/ansible-collections/community.dns/pull/362">https://github.com/ansible-collections/community.dns/pull/362</a>).</p></li>
 </ul>
 </section>
-<section id="id28">
-<h4>community.general<a class="headerlink" href="#id28" title="Link to this heading"></a></h4>
+<section id="id34">
+<h4>community.general<a class="headerlink" href="#id34" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>All redirections of Dell iDRAC/OME content to dellemc.openmanage are deprecated and will be removed in community.general 18.0.0. Please update your roles/playbooks (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/12489">https://github.com/ansible-collections/community.general/pull/12489</a>).</p></li>
 <li><p>All redirections of Docker content to community.docker are deprecated and will be removed in community.general 18.0.0. Please update your roles/playbooks (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/12489">https://github.com/ansible-collections/community.general/pull/12489</a>).</p></li>
@@ -1266,8 +1325,8 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>yum_versionlock - the module is deprecated and will be removed from community.general 16.0.0. Use <code class="docutils literal notranslate"><span class="pre">community.general.dnf_versionlock</span></code> instead (<a class="reference external" href="https://github.com/ansible-collections/community.general/pull/13173">https://github.com/ansible-collections/community.general/pull/13173</a>).</p></li>
 </ul>
 </section>
-<section id="id29">
-<h4>community.postgresql<a class="headerlink" href="#id29" title="Link to this heading"></a></h4>
+<section id="id35">
+<h4>community.postgresql<a class="headerlink" href="#id35" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>postgresql_membership - the top-level <code class="docutils literal notranslate"><span class="pre">groups</span></code> option is deprecated and will be removed in <code class="docutils literal notranslate"><span class="pre">community.postgresql</span> <span class="pre">6.0.0</span></code>. <code class="docutils literal notranslate"><span class="pre">granted_by_any</span></code> with the <code class="docutils literal notranslate"><span class="pre">groups</span></code> key of <code class="docutils literal notranslate"><span class="pre">memberships</span></code> behaves the same on every version; <code class="docutils literal notranslate"><span class="pre">target_roles</span></code> stays at the top level, and an empty <code class="docutils literal notranslate"><span class="pre">memberships</span></code> list with <code class="docutils literal notranslate"><span class="pre">state=exact</span></code> replaces an empty <code class="docutils literal notranslate"><span class="pre">groups</span></code> list.</p></li>
 </ul>
@@ -1289,8 +1348,8 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>collection - Python 2 support will be dropped in version 2.0.0 of this collection. Make sure you have Python 3 installed on your target machines (<a class="reference external" href="https://github.com/ansible-collections/community.rabbitmq/issues/214">https://github.com/ansible-collections/community.rabbitmq/issues/214</a>).</p></li>
 </ul>
 </section>
-<section id="id30">
-<h4>community.vmware<a class="headerlink" href="#id30" title="Link to this heading"></a></h4>
+<section id="id36">
+<h4>community.vmware<a class="headerlink" href="#id36" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>module_utils.vmware - The <code class="docutils literal notranslate"><span class="pre">ansible_date_time_facts</span></code> funtion is deprecated and will be removed in community.vmware 8.0.0 (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/pull/2607">https://github.com/ansible-collections/community.vmware/pull/2607</a>).</p></li>
 <li><p>module_utils.vmware_rest_client - The <code class="docutils literal notranslate"><span class="pre">VmwareRestClient.get_tag_by_name</span></code> method is deprecated and will be removed in community.vmware 8.0.0 (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/pull/2607">https://github.com/ansible-collections/community.vmware/pull/2607</a>).</p></li>
@@ -1320,8 +1379,8 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>vmware_vcenter_settings - The defaults are deprecated and will be removed where possible in community.vmware 8.0.0 (<a class="reference external" href="https://github.com/ansible-collections/community.vmware/issues/2559">https://github.com/ansible-collections/community.vmware/issues/2559</a>).</p></li>
 </ul>
 </section>
-<section id="id31">
-<h4>hetzner.hcloud<a class="headerlink" href="#id31" title="Link to this heading"></a></h4>
+<section id="id37">
+<h4>hetzner.hcloud<a class="headerlink" href="#id37" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>datacenter_info - The <code class="docutils literal notranslate"><span class="pre">datacenter_info</span></code> module is deprecated and will be removed after 1 Oct. 2026. Please use the <code class="docutils literal notranslate"><span class="pre">location_info</span></code> module instead.</p></li>
 </ul>
@@ -1337,8 +1396,8 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>k8s_service - the <code class="docutils literal notranslate"><span class="pre">merge_type=json</span></code> option has been deprecated and will be removed in version 7.0.0. Use <code class="docutils literal notranslate"><span class="pre">kubernetes.core.k8s_json_patch</span></code> module instead (<a class="reference external" href="https://github.com/ansible-collections/kubernetes.core/issues/1239">https://github.com/ansible-collections/kubernetes.core/issues/1239</a>).</p></li>
 </ul>
 </section>
-<section id="id32">
-<h4>netapp_eseries.santricity<a class="headerlink" href="#id32" title="Link to this heading"></a></h4>
+<section id="id38">
+<h4>netapp_eseries.santricity<a class="headerlink" href="#id38" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>na_santricity_volume and nar_santricity_host - The <code class="docutils literal notranslate"><span class="pre">raid_level</span></code> volume option alias is deprecated and will be removed in version 3.0.0. Use <code class="docutils literal notranslate"><span class="pre">ddp_raid_level</span></code> instead.</p></li>
 </ul>
@@ -1349,14 +1408,14 @@ After removal, users can still install this collection with <code class="docutil
 <li><p>purefb_fs - The <code class="docutils literal notranslate"><span class="pre">nfs_rules</span></code> parameter is deprecated in favour of <code class="docutils literal notranslate"><span class="pre">export_policy</span></code> and will be removed in 2.0.0. A deprecation notice is emitted when it is used.</p></li>
 </ul>
 </section>
-<section id="id33">
-<h4>theforeman.foreman<a class="headerlink" href="#id33" title="Link to this heading"></a></h4>
+<section id="id39">
+<h4>theforeman.foreman<a class="headerlink" href="#id39" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>activation_key - the <code class="docutils literal notranslate"><span class="pre">content_view</span></code> and <code class="docutils literal notranslate"><span class="pre">lifecycle_environment</span></code> parameters are deprecated, please use <code class="docutils literal notranslate"><span class="pre">content_view_environments</span></code> instead (<a class="reference external" href="https://github.com/theforeman/foreman-ansible-modules/pull/1982">https://github.com/theforeman/foreman-ansible-modules/pull/1982</a>)</p></li>
 </ul>
 </section>
-<section id="id34">
-<h4>vmware.vmware_rest<a class="headerlink" href="#id34" title="Link to this heading"></a></h4>
+<section id="id40">
+<h4>vmware.vmware_rest<a class="headerlink" href="#id40" title="Link to this heading"></a></h4>
 <ul class="simple">
 <li><p>Deprecate appliance_health_applmgmt_info module. Use vmware.vmware.appliance_info</p></li>
 <li><p>Deprecate appliance_health_databasestorage_info module. Use vmware.vmware.appliance_info</p></li>
@@ -1400,7 +1459,7 @@ After removal, users can still install this collection with <code class="docutil
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Nov 30, 2026.
+      <span class="lastupdated">Last updated on Dec 01, 2026.
       </span></p>
   </div>
 
