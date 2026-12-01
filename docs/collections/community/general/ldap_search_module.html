@@ -359,7 +359,7 @@
 <h1>community.general.ldap_search module – Search for entries in a LDAP server<a class="headerlink" href="#community-general-ldap-search-module-search-for-entries-in-a-ldap-server" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/general/">community.general collection</a> (version 14.0.1).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/general/">community.general collection</a> (version 14.1.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -539,8 +539,10 @@ see <a class="reference internal" href="#ansible-collections-community-general-l
 <a class="ansibleOptionLink" href="#parameter-scope" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The LDAP scope to use.</p>
-<p><code class="ansible-value docutils literal notranslate"><span class="pre">subordinate</span></code> requires the LDAPv3 subordinate feature extension.</p>
-<p><code class="ansible-value docutils literal notranslate"><span class="pre">children</span></code> is equivalent to a “subtree” scope.</p>
+<p><code class="ansible-value docutils literal notranslate"><span class="pre">base</span></code> returns only the entry named by <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code>. This is the default, so searching for the entries below <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code> needs another scope.</p>
+<p><code class="ansible-value docutils literal notranslate"><span class="pre">onelevel</span></code> returns the entries directly below <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code>, but not <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code> itself.</p>
+<p><code class="ansible-value docutils literal notranslate"><span class="pre">subordinate</span></code> returns all entries below <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code> at any depth, but not <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code> itself. It requires the LDAPv3 subordinate feature extension. OpenLDAP’s <code class="docutils literal notranslate"><span class="pre">ldapsearch</span></code> calls this scope <code class="docutils literal notranslate"><span class="pre">children</span></code>.</p>
+<p><code class="ansible-value docutils literal notranslate"><span class="pre">children</span></code> returns <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-ldap-search-module-parameter-dn"><span class="std std-ref"><span class="pre">dn</span></span></a></strong></code> and all entries below it at any depth. OpenLDAP’s <code class="docutils literal notranslate"><span class="pre">ldapsearch</span></code> calls this scope <code class="docutils literal notranslate"><span class="pre">sub</span></code>, and RFC 4511 calls it <code class="docutils literal notranslate"><span class="pre">wholeSubtree</span></code>.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;base&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -649,6 +651,7 @@ see <a class="reference internal" href="#ansible-collections-community-general-l
 <div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Return all entries within the 'groups' organizational unit.</span>
 <span class="w">  </span><span class="nt">community.general.ldap_search</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">dn</span><span class="p">:</span><span class="w"> </span><span class="s">"ou=groups,dc=example,dc=com"</span>
+<span class="w">    </span><span class="nt">scope</span><span class="p">:</span><span class="w"> </span><span class="s">"children"</span>
 <span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ldap_groups</span>
 
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Return GIDs for all groups</span>
@@ -694,7 +697,7 @@ see <a class="reference internal" href="#ansible-collections-community-general-l
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Nov 30, 2026.
+      <span class="lastupdated">Last updated on Dec 01, 2026.
       </span></p>
   </div>
 

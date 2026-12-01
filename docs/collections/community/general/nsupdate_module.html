@@ -359,7 +359,7 @@
 <h1>community.general.nsupdate module – Manage DNS records<a class="headerlink" href="#community-general-nsupdate-module-manage-dns-records" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/general/">community.general collection</a> (version 14.0.1).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/general/">community.general collection</a> (version 14.1.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -442,7 +442,7 @@ see <a class="reference internal" href="#ansible-collections-community-general-n
 <a class="ansibleOptionLink" href="#parameter-port" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Use this TCP port when connecting to <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-nsupdate-module-parameter-server"><span class="std std-ref"><span class="pre">server</span></span></a></strong></code>.</p>
-<p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">53</span></code></p>
+<p>Defaults to <code class="ansible-value docutils literal notranslate"><span class="pre">853</span></code> if <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-community-general-nsupdate-module-parameter-protocol"><span class="std std-ref"><span class="pre">protocol=tls</span></span></a></code>, and to <code class="ansible-value docutils literal notranslate"><span class="pre">53</span></code> otherwise.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -450,10 +450,13 @@ see <a class="reference internal" href="#ansible-collections-community-general-n
 <a class="ansibleOptionLink" href="#parameter-protocol" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Sets the transport protocol (TCP or UDP). TCP is the recommended and a more robust option.</p>
+<p><code class="ansible-value docutils literal notranslate"><span class="pre">tls</span></code> sends the queries using DNS over TLS (RFC 7858). The server certificate is verified against the system CA certificates. If <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-general-nsupdate-module-parameter-server"><span class="std std-ref"><span class="pre">server</span></span></a></strong></code> is an FQDN, the certificate must also match that name.</p>
+<p><code class="ansible-value docutils literal notranslate"><span class="pre">tls</span></code> was added in community.general 14.1.0.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;tcp&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;udp&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;tls&quot;</span></code></p></li>
 </ul>
 </div></td>
 </tr>
@@ -614,6 +617,16 @@ see <a class="reference internal" href="#ansible-collections-community-general-n
 <span class="w">    </span><span class="nt">record</span><span class="p">:</span><span class="w"> </span><span class="s">"ansible"</span>
 <span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"192.168.1.1"</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Send the update over DNS over TLS</span>
+<span class="w">  </span><span class="nt">community.general.nsupdate</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">key_name</span><span class="p">:</span><span class="w"> </span><span class="s">"nsupdate"</span>
+<span class="w">    </span><span class="nt">key_secret</span><span class="p">:</span><span class="w"> </span><span class="s">"+bFQtBCta7j2vWkjPkAFtgA=="</span>
+<span class="w">    </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="s">"ns1.example.org"</span>
+<span class="w">    </span><span class="nt">protocol</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tls</span>
+<span class="w">    </span><span class="nt">zone</span><span class="p">:</span><span class="w"> </span><span class="s">"example.org"</span>
+<span class="w">    </span><span class="nt">record</span><span class="p">:</span><span class="w"> </span><span class="s">"ansible"</span>
+<span class="w">    </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="s">"192.168.1.1"</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Use GSS-TSIG authentication (requires Kerberos credentials)</span>
 <span class="w">  </span><span class="nt">community.general.nsupdate</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">key_algorithm</span><span class="p">:</span><span class="w"> </span><span class="s">"gss-tsig"</span>
@@ -733,7 +746,7 @@ see <a class="reference internal" href="#ansible-collections-community-general-n
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Nov 30, 2026.
+      <span class="lastupdated">Last updated on Dec 01, 2026.
       </span></p>
   </div>
 
