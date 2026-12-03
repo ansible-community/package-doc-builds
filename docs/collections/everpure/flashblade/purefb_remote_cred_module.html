@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="everpure.flashblade.purefb_resource_access module – Manage Resource Access on Everpure FlashBlades" href="purefb_resource_access_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_realm module – Manage realms on Everpure FlashBlades" href="purefb_realm_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="everpure.flashblade.purefb_realm_connection module – Manage realm connections between Everpure FlashBlades" href="purefb_realm_connection_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_remote_cred module – Create, modify and delete FlashBlade object store remote credentials<a class="headerlink" href="#everpure-flashblade-purefb-remote-cred-module-create-modify-and-delete-flashblade-object-store-remote-credentials" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -358,6 +358,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>Create, modify and delete object store remote credentials</p></li>
 <li><p>You must have a correctly configured remote array or target</p></li>
 <li><p>The secret access key cannot be read back from the array, so an existing credential is only updated when <em>access_key</em> differs from the configured access key ID, or when <em>force</em> is set.</p></li>
+<li><p>A remote credential belongs to a realm when <em>name</em> is given as <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. The realm prefix goes on <em>name</em> only. <em>target</em> is an array-level object and its name never carries a realm prefix.</p></li>
+<li><p>A remote credential in a realm needs an S3 target that is shared with the realm, see <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>.</p></li>
+<li><p>A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p></li>
+<li><p>With <em>state=absent</em> a <em>target</em> that does not exist is not a failure. A target that does not exist has no credential to delete, so the task reports no change and returns a message that names the target.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -365,7 +369,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -483,7 +487,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-remote-cred-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The name of the credential</p>
+<td><div class="ansible-option-cell"><p>The name of the credential, without the name of its target.</p>
+<p>For a credential in a realm use <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. The same name without the realm prefix is a different credential, at the array level.</p>
+<p>A task manages one credential. A name that holds a comma or <code class="docutils literal notranslate"><span class="pre">*</span></code> is refused, because the array reads a comma as the separator of a list of names and <code class="docutils literal notranslate"><span class="pre">*</span></code> as a pattern.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -515,6 +521,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Define state of remote credential</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">absent</span></code>, a credential that does not exist is no change. That includes the credential of a <em>target</em> that does not exist. When the array answers that it has no array connection and no target of that name, and no such credential, the task reports no change and the returned message names the target.</p>
+<p>The array gives a realm-scoped administrator that same answer for a target that is not shared with its realm, and for a connected array that is given by its management address. The module cannot tell these from a target that does not exist, so it reports no change for them as well. Nothing is deleted.</p>
+<p>A <em>target</em> that exists but is not connected fails the task in either state. So does a <em>target</em> that is not the name of one target, because it is empty or holds a comma or <code class="docutils literal notranslate"><span class="pre">*</span></code>.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -526,7 +535,12 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-target"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-remote-cred-module-parameter-target"><strong>target</strong></p>
 <a class="ansibleOptionLink" href="#parameter-target" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Define whether to initialize the S3 bucket</p>
+<td><div class="ansible-option-cell"><p>Name of the connected remote array, or of the S3 target, that the credential is for.</p>
+<p>A connected remote array can also be given by its management address.</p>
+<p>The name is not case sensitive and never carries a realm prefix.</p>
+<p>For a credential in a realm use an S3 target that is shared with the realm, see <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a> with <em>resource_type=targets</em> and <em>scope_type=realms</em>. The array refuses the credential until the target is shared, which check mode cannot foresee.</p>
+<p>A realm-scoped administrator sees only the targets that are shared with its realm.</p>
+<p>A remote realm cannot be given as the target.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -556,6 +570,15 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create remote credential</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_remote_cred</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cred1</span>
+<span class="w">    </span><span class="nt">access_key</span><span class="p">:</span><span class="w"> </span><span class="s">"3794fb12c6204e19195f"</span>
+<span class="w">    </span><span class="nt">secret</span><span class="p">:</span><span class="w"> </span><span class="s">"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"</span>
+<span class="w">    </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">target1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create remote credential in realm realm1 for an S3 target shared with the realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_remote_cred</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::cred1</span>
 <span class="w">    </span><span class="nt">access_key</span><span class="p">:</span><span class="w"> </span><span class="s">"3794fb12c6204e19195f"</span>
 <span class="w">    </span><span class="nt">secret</span><span class="p">:</span><span class="w"> </span><span class="s">"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"</span>
 <span class="w">    </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">target1</span>
@@ -593,7 +616,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_realm_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_realm module – Manage realms on Everpure FlashBlades" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_realm_connection_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_realm_connection module – Manage realm connections between Everpure FlashBlades" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="purefb_resource_access_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_resource_access module – Manage Resource Access on Everpure FlashBlades" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -601,7 +624,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

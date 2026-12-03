@@ -27,8 +27,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="everpure.flashblade.purefb_syslog module – Configure Everpure FlashBlade syslog settings" href="purefb_syslog_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_snmp_mgr module – Configure FlashBlade SNMP Managers" href="purefb_snmp_mgr_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="next" title="everpure.flashblade.purefb_support_diagnostics module – Run FlashBlade self-diagnostics and report the results" href="purefb_support_diagnostics_module.html" />
+    <link rel="prev" title="everpure.flashblade.purefb_ssh_ca_policy module – Manage FlashBlade SSH Certificate Authority policies and their members" href="purefb_ssh_ca_policy_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_subnet module – Manage network subnets in a Everpure FlashBlade<a class="headerlink" href="#everpure-flashblade-purefb-subnet-module-manage-network-subnets-in-a-everpure-flashblade" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -356,6 +356,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>This module manages network subnets on Everpure FlashBlade.</p></li>
+<li><p>A subnet is an array-level object. It is shared with a realm using <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>, after which network interfaces of the realm can be created in it.</p></li>
+<li><p>Subnets are managed by an array administrator. An administrator whose management access is limited to a realm cannot change a subnet that is shared with the realm and cannot read the Link Aggregation Groups that a new subnet needs. The array refuses these requests and the module fails with the error of the array.</p></li>
+<li><p>Check mode does not know what the array refuses to such an administrator. For a subnet that is shared with the realm it reports the change the task asks for.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -458,6 +461,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.7.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the Link Aggreation Group to use for the subnet.</p>
+<p>Only used when the subnet is created. The Link Aggregation Group of an existing subnet is not changed.</p>
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;uplink&quot;</span></code></p>
 </div></td>
 </tr>
@@ -474,6 +478,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Subnet Name.</p>
+<p>The name of a subnet takes no realm prefix. A name of the form <code class="docutils literal notranslate"><span class="pre">realm::name</span></code> is refused.</p>
+<p>An existing subnet is found whatever the letter case of the name.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -482,6 +488,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>IPv4 or IPv6 address associated with the subnet.</p>
 <p>Supply the prefix length (CIDR) as well as the IP address.</p>
+<p>Give the network address of the subnet, for example <code class="docutils literal notranslate"><span class="pre">10.21.200.0/24</span></code>. Purity//FB 4.8 refuses a prefix that has host bits set, such as <code class="docutils literal notranslate"><span class="pre">10.21.200.3/24</span></code>.</p>
 <p>Required for subnet creation.</p>
 </div></td>
 </tr>
@@ -549,7 +556,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create new network subnet named foo</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_subnet</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
-<span class="w">    </span><span class="nt">prefix</span><span class="p">:</span><span class="w"> </span><span class="s">"10.21.200.3/24"</span>
+<span class="w">    </span><span class="nt">prefix</span><span class="p">:</span><span class="w"> </span><span class="s">"10.21.200.0/24"</span>
 <span class="w">    </span><span class="nt">gateway</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.1</span>
 <span class="w">    </span><span class="nt">mtu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9000</span>
 <span class="w">    </span><span class="nt">vlan</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2200</span>
@@ -562,10 +569,18 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_subnet</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
-<span class="w">    </span><span class="nt">prefix</span><span class="p">:</span><span class="w"> </span><span class="s">"10.21.100.3/24"</span>
+<span class="w">    </span><span class="nt">prefix</span><span class="p">:</span><span class="w"> </span><span class="s">"10.21.100.0/24"</span>
 <span class="w">    </span><span class="nt">gateway</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.100.1</span>
 <span class="w">    </span><span class="nt">mtu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1500</span>
-<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.123</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share subnet foo with realm realm_foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subnets</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm_foo</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
@@ -599,15 +614,15 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_snmp_mgr_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_snmp_mgr module – Configure FlashBlade SNMP Managers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="purefb_syslog_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_syslog module – Configure Everpure FlashBlade syslog settings" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="purefb_ssh_ca_policy_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_ssh_ca_policy module – Manage FlashBlade SSH Certificate Authority policies and their members" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_support_diagnostics_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_support_diagnostics module – Run FlashBlade self-diagnostics and report the results" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

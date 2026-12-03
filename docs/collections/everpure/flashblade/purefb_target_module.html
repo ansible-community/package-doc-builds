@@ -27,8 +27,8 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="everpure.flashblade.purefb_timeout module – Configure Everpure FlashBlade GUI idle timeout" href="purefb_timeout_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_syslog module – Configure Everpure FlashBlade syslog settings" href="purefb_syslog_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="next" title="everpure.flashblade.purefb_telemetry_policy module – Manage FlashBlade telemetry metrics policies" href="purefb_telemetry_policy_module.html" />
+    <link rel="prev" title="everpure.flashblade.purefb_syslog_settings module – Manage FlashBlade syslog server settings" href="purefb_syslog_settings_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_target module – Manage remote S3-capable targets for a FlashBlade<a class="headerlink" href="#everpure-flashblade-purefb-target-module-manage-remote-s3-capable-targets-for-a-flashblade" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -358,6 +358,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>Manage remote S3-capable targets for a FlashBlade system</p></li>
 <li><p>Use this for non-FlashBlade targets.</p></li>
 <li><p>Use <em>everpure.flashblade.purefb_connect</em> for FlashBlade targets.</p></li>
+<li><p>Targets are array-level objects. A target cannot be created in a realm, so the module refuses a realm-qualified <em>name</em> (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>).</p></li>
+<li><p>To use a target for the buckets of a realm, share it with the realm using <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a> with <em>resource_type=targets</em> and <em>scope_type=realms</em>. The remote credentials and the bucket replica links of the realm can name the target once it is shared.</p></li>
+<li><p>A network interface with the replication service is required to create a target.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -365,7 +368,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -388,6 +391,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-address" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Address of S3-capable target (IP or FQDN)</p>
+<p>Required when <em>state=present</em>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -458,7 +462,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-target-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Name of S3-capable target (IP or FQDN)</p>
+<td><div class="ansible-option-cell"><p>Name of the S3-capable target</p>
+<p>Targets are array-level objects, so the name cannot be realm-qualified (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>).</p>
+<p>This is the name of one target. A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern and as a separator of names, is refused.</p>
+<p>The array matches the name of a target without regard to letter case.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -507,6 +514,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
+<li><p>An administrator whose management access is limited to a realm sees the targets that are shared with that realm and no replication network interface. For such an administrator the module reports a shared target as it is and cannot create a target. Purity//FB 4.8 refuses that administrator a change of the address with <code class="docutils literal notranslate"><span class="pre">Operation</span> <span class="pre">not</span> <span class="pre">permitted</span></code>, which check mode cannot foresee.</p></li>
 <li><p>You must set <code class="docutils literal notranslate"><span class="pre">PUREFB_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">PUREFB_API</span></code> environment variables if <em>fb_url</em> and <em>api_token</em> arguments are not passed to the module directly</p></li>
 <li><p>Token-based authentication (<em>id_token</em>, or <em>private_key_file</em> with <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>) may be used as an alternative to <em>api_token</em>, and requires a matching API Client registered on the array via <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a></p></li>
 </ul>
@@ -520,11 +528,18 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.20</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-89faa581-c668-483d-b77d-23c5d88ba35c</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share the target with a realm for its remote credentials and bucket replica links</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">targets</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">target_1</span>
+<span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-89faa581-c668-483d-b77d-23c5d88ba35c</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete connection to remote S3-capable system</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_target</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">target_1</span>
-<span class="w">    </span><span class="nt">target_api</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9c0b56bc-f941-f7a6-9f85-dcc3e9a8f7d6</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-89faa581-c668-483d-b77d-23c5d88ba35c</span>
 </pre></div>
@@ -551,15 +566,15 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_syslog_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_syslog module – Configure Everpure FlashBlade syslog settings" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="purefb_timeout_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_timeout module – Configure Everpure FlashBlade GUI idle timeout" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="purefb_syslog_settings_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_syslog_settings module – Manage FlashBlade syslog server settings" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_telemetry_policy_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_telemetry_policy module – Manage FlashBlade telemetry metrics policies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

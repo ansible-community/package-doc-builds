@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_certs module – Manage FlashBlade SSL Certificates<a class="headerlink" href="#everpure-flashblade-purefb-certs-module-manage-flashblade-ssl-certificates" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -363,7 +363,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -584,6 +584,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the SSL Certificate</p>
+<p>A certificate that lives in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::certificate</span></code>.</p>
+<p>A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
+<p>The name of exactly one certificate. A name that holds <code class="docutils literal notranslate"><span class="pre">*</span></code> or <code class="docutils literal notranslate"><span class="pre">,</span></code> is refused.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -642,6 +645,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p><em>sign</em> will construct a Certificate Signing request (CSR) from an existing (self signed) certificate</p>
 <p><em>export</em> will export the existing SSL certificate</p>
 <p><em>import</em> will import or create a provided certificate.</p>
+<p><em>sign</em> and <em>export</em> fail when the certificate does not exist.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -694,6 +698,15 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">locality</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Miami</span>
 <span class="w">    </span><span class="nt">organization</span><span class="p">:</span><span class="w"> </span><span class="s">"Acme</span><span class="nv"> </span><span class="s">Inc"</span>
 <span class="w">    </span><span class="nt">org_unit</span><span class="p">:</span><span class="w"> </span><span class="s">"DevOps"</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create self-signed SSL certificate tls-cert in realm realm1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_certs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::tls-cert</span>
+<span class="w">    </span><span class="nt">common_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3.realm1.example.com</span>
+<span class="w">    </span><span class="nt">country</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">US</span>
+<span class="w">    </span><span class="nt">organization</span><span class="p">:</span><span class="w"> </span><span class="s">"Acme</span><span class="nv"> </span><span class="s">Inc"</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
@@ -768,7 +781,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

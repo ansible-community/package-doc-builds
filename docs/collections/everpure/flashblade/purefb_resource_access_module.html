@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_resource_access module – Manage Resource Access on Everpure FlashBlades<a class="headerlink" href="#everpure-flashblade-purefb-resource-access-module-manage-resource-access-on-everpure-flashblades" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -356,6 +356,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Create or delete resource access on Everpure FlashBlades.</p></li>
+<li><p>A resource access shares an array-level resource with a realm, so that the objects of the realm can use it. The resource stays at the array level.</p></li>
+<li><p>A shared DNS configuration can also be changed from the realm. On Purity//FB 4.8 an administrator whose management access is limited to a realm can change a DNS configuration that is shared with that realm, for example its nameservers, and a configuration shared with several realms can be changed by the administrators of each of them. Share a DNS configuration that serves only the realms it is shared with.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -467,6 +469,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-resource_name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The name of the resource you want to target.</p>
+<p>An array-level resource is shared under its own name, without a realm prefix. Purity//FB 4.8 does not find an OIDC identity provider under the name <code class="docutils literal notranslate"><span class="pre">realm::provider</span></code>.</p>
+<p>Names are unique on the array whatever their case, and an existing resource access is found whatever the case of <em>resource_name</em> and <em>scope_name</em>. To create one, give both names as the array holds them. Purity//FB 4.8 does not find a realm, a subnet, a DNS configuration, a target or an OIDC identity provider under a name in another case when a resource access is created.</p>
+<p>This is the name of one resource. For the resource types named under <em>resource_type</em> a name with a comma, which the array reads as a separator of names, is refused.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -475,8 +480,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>The type of resource you want to add, given as the REST collection name of the resource.</p>
 <p>The set of valid resource types is defined by the array and grows with the REST API version, so it is not validated by this module.</p>
-<p>For a realm scope, Purity//FB 4.6 accepts the array-level resources that can be delegated to a realm, <code class="docutils literal notranslate"><span class="pre">subnets</span></code> and <code class="docutils literal notranslate"><span class="pre">dns</span></code>.</p>
-<p>Policies (for example NFS export policies) live at the array level and cannot be shared with a realm through a resource access; the array rejects them with <code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">resource</span> <span class="pre">type</span></code>.</p>
+<p>For a realm scope, the array accepts the array-level resources that can be shared with a realm. Purity//FB 4.6 accepts <code class="docutils literal notranslate"><span class="pre">subnets</span></code> and <code class="docutils literal notranslate"><span class="pre">dns</span></code>. Purity//FB 4.8 accepts <code class="docutils literal notranslate"><span class="pre">subnets</span></code>, <code class="docutils literal notranslate"><span class="pre">dns</span></code>, <code class="docutils literal notranslate"><span class="pre">targets</span></code> (a remote S3 target managed with <a class="reference internal" href="purefb_target_module.html#ansible-collections-everpure-flashblade-purefb-target-module"><span class="std std-ref">everpure.flashblade.purefb_target</span></a>), <code class="docutils literal notranslate"><span class="pre">sso/oidc/idps</span></code> (an OIDC identity provider managed with <a class="reference internal" href="purefb_oidc_module.html#ansible-collections-everpure-flashblade-purefb-oidc-module"><span class="std std-ref">everpure.flashblade.purefb_oidc</span></a>) and <code class="docutils literal notranslate"><span class="pre">sso/saml2/idps</span></code> (a SAML2 identity provider managed with <a class="reference internal" href="purefb_saml_module.html#ansible-collections-everpure-flashblade-purefb-saml-module"><span class="std std-ref">everpure.flashblade.purefb_saml</span></a>).</p>
+<p>Purity//FB 4.8 keeps OIDC identity providers at the array level. A provider has to be shared with a realm before the trust policies of the object store roles in that realm can name it, and the array refuses to revoke the share while one of them does.</p>
+<p>Policies cannot be shared with a realm through a resource access; the array rejects them with <code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">resource</span> <span class="pre">type</span></code>. A policy for a realm, for example an NFS export policy, is created in the realm under the name <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -484,6 +490,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-scope_name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The name of the scope, that should be using the resource.</p>
+<p>For a realm scope, the name of the realm as the array holds it. A realm name with a comma, which the array reads as a separator of names, is refused.</p>
 <p>You can not rename a resource access.</p>
 <p>Resource access are immutable. You have to delete it and then create a new one.</p>
 </div></td>
@@ -526,6 +533,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
+<li><p>Check mode sends no request that changes the array. For a new resource access with a realm scope it reads the realm and, for the resource types named under <em>resource_type</em>, the resource, and fails as the create request would when the array does not hold one of them under the name given. What these reads do not settle is reported with a warning and the change is predicted, because only the array decides it. This applies to a resource type or scope type other than the ones named here, a destroyed realm, a resource that belongs to a realm, a read the array refuses and a read that does not return the name given.</p></li>
+<li><p>Whether the array accepts a revoke is only known when the request is sent, and so is whether an administrator who may read the resource accesses may also change them.</p></li>
+<li><p>The array refuses to destroy a realm while a resource access names it. Revoke the resource accesses of a realm before the realm is destroyed with <a class="reference internal" href="purefb_realm_module.html#ansible-collections-everpure-flashblade-purefb-realm-module"><span class="std std-ref">everpure.flashblade.purefb_realm</span></a>.</p></li>
+<li><p>The module reads the resource accesses to find out whether one exists. Purity//FB 4.8 refuses that read with <code class="docutils literal notranslate"><span class="pre">Operation</span> <span class="pre">not</span> <span class="pre">permitted</span></code> for an administrator whose management access is limited to a realm. With <em>state=absent</em> and in check mode the module then fails with the error of the array; with <em>state=present</em> it still sends the create request, which Purity//FB 4.8 refuses for such an administrator as well.</p></li>
 <li><p>You must set <code class="docutils literal notranslate"><span class="pre">PUREFB_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">PUREFB_API</span></code> environment variables if <em>fb_url</em> and <em>api_token</em> arguments are not passed to the module directly</p></li>
 <li><p>Token-based authentication (<em>id_token</em>, or <em>private_key_file</em> with <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>) may be used as an alternative to <em>api_token</em>, and requires a matching API Client registered on the array via <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a></p></li>
 </ul>
@@ -542,10 +553,37 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share the management DNS configuration with realm realm_foo</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share the data DNS configuration dns_foo with realm realm_foo</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dns</span>
-<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">management</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dns_foo</span>
+<span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm_foo</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share remote S3 target target_foo with realm realm_foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">targets</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">target_foo</span>
+<span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm_foo</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share OIDC identity provider okta with realm realm_foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sso/oidc/idps</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">okta</span>
+<span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm_foo</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share SAML2 identity provider saml_foo with realm realm_foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sso/saml2/idps</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">saml_foo</span>
 <span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
 <span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm_foo</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
@@ -593,7 +631,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

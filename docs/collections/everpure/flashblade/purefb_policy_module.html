@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_policy module – Manage FlashBlade policies<a class="headerlink" href="#everpure-flashblade-purefb-policy-module-manage-flashblade-policies" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -359,6 +359,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>To update an existing snapshot policy rule, you must first delete the original rule and then add the new rule to replace it. Purity’s best-fit will try to ensure that any required snapshots deleted on the deletion of the first rule will be recovered as long replacement rule is added before the snapshot eradication period is exceeded (usuually 24 hours).</p></li>
 <li><p>Network access policies cannot be created or deleted on FlashBlade. <em>policy_type=network</em> manages the rules of an existing network access policy (normally <code class="docutils literal notranslate"><span class="pre">default-network-access-policy</span></code>).</p></li>
 <li><p>Rule fields that are not set in a task keep their current value when an existing rule is updated; the documented defaults are only applied when a new rule is created.</p></li>
+<li><p>Snapshot, NFS, SMB client, SMB share and WORM policies can be managed in a realm by naming them <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. An object store access policy is in the realm of its <em>account</em>. Network access policies are not realm objects.</p></li>
+<li><p>An administrator whose access is limited to a realm must use the realm-qualified name; a name without a realm is not placed in, or resolved to, the realm of the administrator.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -366,7 +368,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -406,6 +408,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of Object Store account policy applies to.</p>
 <p><strong>Special Case</strong> <em>pure policy</em> is used for the system-wide S3 policies</p>
+<p>For an account in a realm use <code class="docutils literal notranslate"><span class="pre">realm::account</span></code>. The policy is then in that realm; the realm never goes on <em>name</em>.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -413,43 +416,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-actions" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>List of permissions to grant.</p>
+<td><div class="ansible-option-cell"><p>List of permissions to grant, for example <code class="docutils literal notranslate"><span class="pre">s3:GetObject</span></code> or <code class="docutils literal notranslate"><span class="pre">s3:PutObjectTagging</span></code>. <code class="docutils literal notranslate"><span class="pre">s3:*</span></code> grants every action.</p>
+<p>Actions are validated against the list the array publishes (GET /object-store-access-policy-actions, REST 2.2 and later), so an action introduced by a later Purity//FB release is accepted without a collection update. The task fails naming any action the array does not know. The collection’s built-in list is used only when the array cannot be asked.</p>
 <p>System-wide policy rules cannot be deleted or modified</p>
-<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
-<ul class="simple">
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:*&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:AbortMultipartUpload&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:BypassGovernanceRetention&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:CreateBucket&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:DeleteBucket&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:DeleteObject&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:DeleteObjectVersion&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ExtendSafemodeRetentionPeriod&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetBucketAcl&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetBucketLocation&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetBucketVersioning&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetLifecycleConfiguration&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObject&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectAcl&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectLegalHold&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectLockConfiguration&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectRetention&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectTagging&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectVersion&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:GetObjectVersionTagging&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ListAllMyBuckets&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ListBucket&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ListBucketMultipartUploads&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ListBucketVersions&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ListMultipartUploadParts&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:PutBucketVersioning&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:PutLifecycleConfiguration&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:PutObject&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:PutObjectLegalHold&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:PutObjectLockConfiguration&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:PutObjectRetention&quot;</span></code></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;s3:ResolveSafemodeConflicts&quot;</span></code></p></li>
-</ul>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -498,6 +467,34 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-autocommit_delay_on"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-autocommit-delay-on"><strong>autocommit_delay_on</strong></p>
+<a class="ansibleOptionLink" href="#parameter-autocommit_delay_on" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>The file timestamp the autocommit inactivity period is measured from, either the creation time or the last modification time.</p>
+<p>Only applies when <em>policy_type</em> is <code class="docutils literal notranslate"><span class="pre">worm</span></code>.</p>
+<p>A new policy defaults to <em>last_modification</em> when not set.</p>
+<p>Requires Purity//FB 4.8.6 (REST 2.29) or later.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;creation&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;last_modification&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-autocommit_delay_period"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-autocommit-delay-period"><strong>autocommit_delay_period</strong></p>
+<a class="ansibleOptionLink" href="#parameter-autocommit_delay_period" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>The period of inactivity after which autocommit commits a file, using <em>default_retention</em> as its retention period.</p>
+<p>Only applies when <em>policy_type</em> is <code class="docutils literal notranslate"><span class="pre">worm</span></code>.</p>
+<p>Valid values are weeks (w), days(d), hours(h), minutes(m) and seconds(s).</p>
+<p>A new policy defaults to 24 hours (<code class="docutils literal notranslate"><span class="pre">24h</span></code>) when not set.</p>
+<p>Requires Purity//FB 4.8.6 (REST 2.29) or later.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-before_rule"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-before-rule"><strong>before_rule</strong></p>
 <a class="ansibleOptionLink" href="#parameter-before_rule" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -529,6 +526,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Specifies the clients that will be permitted to access the export.</p>
 <p>Accepted notation is a single IP address, subnet in CIDR notation, netgroup, or anonymous (*).</p>
+<p>Required to create an SMB client policy, which is created with its first rule.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -541,6 +539,24 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-commit_mode"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-commit-mode"><strong>commit_mode</strong></p>
+<a class="ansibleOptionLink" href="#parameter-commit_mode" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>How files on a WORM file system are committed to WORM status.</p>
+<p>Only applies when <em>policy_type</em> is <code class="docutils literal notranslate"><span class="pre">worm</span></code>.</p>
+<p><em>manual</em> allows only an explicit commit by the client, <em>autocommit</em> commits a file automatically once it has been inactive for <em>autocommit_delay_period</em>, and <em>hybrid</em> allows both.</p>
+<p>A new policy defaults to <em>manual</em> when not set.</p>
+<p>Requires Purity//FB 4.8.6 (REST 2.29) or later.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;manual&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;autocommit&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;hybrid&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-context"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-context"><strong>context</strong></p>
 <a class="ansibleOptionLink" href="#parameter-context" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.22.0</em></p>
@@ -550,16 +566,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-default_retention"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-default-retention"><strong>default_retention</strong></p>
 <a class="ansibleOptionLink" href="#parameter-default_retention" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.19.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The retention period used for committing files to WORM status. Will be applied if no access time is provided, or the access time is less than the current server time. Between <em>min_retention</em> and <em>max_retention</em> periods.</p>
+<p>Also the retention period applied to files committed by autocommit.</p>
 <p>Valid values are weeks (w), days(d), hours(h), minutes(m) and seconds(s).</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-desc"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-desc"><strong>desc</strong></p>
 <a class="ansibleOptionLink" href="#parameter-desc" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.14.0</em></p>
@@ -569,7 +586,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-destroy_snapshots"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-destroy-snapshots"><strong>destroy_snapshots</strong></p>
 <a class="ansibleOptionLink" href="#parameter-destroy_snapshots" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.11.0</em></p>
@@ -582,7 +599,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-disable_warnings"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-disable-warnings"><strong>disable_warnings</strong></p>
 <a class="ansibleOptionLink" href="#parameter-disable_warnings" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.18.0</em></p>
@@ -595,7 +612,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-effect"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-effect"><strong>effect</strong></p>
 <a class="ansibleOptionLink" href="#parameter-effect" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -610,7 +627,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-enabled"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-enabled"><strong>enabled</strong></p>
 <a class="ansibleOptionLink" href="#parameter-enabled" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -622,7 +639,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-every"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-every"><strong>every</strong></p>
 <a class="ansibleOptionLink" href="#parameter-every" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
@@ -630,14 +647,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Range available 300 - 31536000 (equates to 5m to 365d)</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-fb_url"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-fb-url"><strong>fb_url</strong></p>
 <a class="ansibleOptionLink" href="#parameter-fb_url" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>FlashBlade management IP address or Hostname.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-fileid_32bit"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-fileid-32bit"><strong>fileid_32bit</strong></p>
 <a class="ansibleOptionLink" href="#parameter-fileid_32bit" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -651,15 +668,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-filesystem"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-filesystem"><strong>filesystem</strong></p>
 <a class="ansibleOptionLink" href="#parameter-filesystem" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List of filesystems to add to a policy on creation</p>
 <p>To amend policy members use the <em>everpure.flashblade.purefb_fs</em> module</p>
+<p>The file systems of a policy in a realm are named <code class="docutils literal notranslate"><span class="pre">realm::filesystem</span></code> and must be in the realm of the policy. A policy that is not in a realm only takes file systems outside of any realm. An attempt to add any other file system is refused before the policy is created or changed.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-force_delete"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-force-delete"><strong>force_delete</strong></p>
 <a class="ansibleOptionLink" href="#parameter-force_delete" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -674,7 +692,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-full_control"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-full-control"><strong>full_control</strong></p>
 <a class="ansibleOptionLink" href="#parameter-full_control" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
@@ -690,7 +708,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-id_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-id-token"><strong>id_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-id_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -700,7 +718,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires a matching API Client to be registered on the array (see <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>).</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-ignore_enforcement"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-ignore-enforcement"><strong>ignore_enforcement</strong></p>
 <a class="ansibleOptionLink" href="#parameter-ignore_enforcement" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -715,7 +733,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-interfaces"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-interfaces"><strong>interfaces</strong></p>
 <a class="ansibleOptionLink" href="#parameter-interfaces" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.17.0</em></p>
@@ -732,7 +750,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-issuer"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-issuer"><strong>issuer</strong></p>
 <a class="ansibleOptionLink" href="#parameter-issuer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -741,7 +759,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-keep_for"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-keep-for"><strong>keep_for</strong></p>
 <a class="ansibleOptionLink" href="#parameter-keep_for" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
@@ -750,7 +768,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Must not be set less than <em>every</em></p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-key_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-key-id"><strong>key_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-key_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -759,7 +777,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-max_retention"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-max-retention"><strong>max_retention</strong></p>
 <a class="ansibleOptionLink" href="#parameter-max_retention" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.19.0</em></p>
@@ -770,7 +788,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Valid values are weeks (w), days(d), hours(h), minutes(m) and seconds(s).</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-min_retention"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-min-retention"><strong>min_retention</strong></p>
 <a class="ansibleOptionLink" href="#parameter-min_retention" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.19.0</em></p>
@@ -781,14 +799,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Valid values are weeks (w), days(d), hours(h), minutes(m) and seconds(s).</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the policy</p>
+<p>To manage a snapshot, NFS, SMB or WORM policy in a realm use <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>.</p>
+<p>The name of an object store access policy never carries a realm, see <em>account</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-object_resources"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-object-resources"><strong>object_resources</strong></p>
 <a class="ansibleOptionLink" href="#parameter-object_resources" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -797,7 +817,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>System-wide policy rules cannot be deleted or modified</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-permission"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-permission"><strong>permission</strong></p>
 <a class="ansibleOptionLink" href="#parameter-permission" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -811,7 +831,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-policy_type"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-policy-type"><strong>policy_type</strong></p>
 <a class="ansibleOptionLink" href="#parameter-policy_type" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -829,15 +849,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-principal"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-principal"><strong>principal</strong></p>
 <a class="ansibleOptionLink" href="#parameter-principal" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The user or group who is the subject of this rule, and their domain</p>
+<p>Required to create an SMB share policy, which is created with its first rule. That rule must allow or deny at least <em>read</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -846,7 +867,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-private-key-password"><strong>private_key_password</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -854,7 +875,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Password protecting <em>private_key_file</em>, if encrypted.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-read"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-read"><strong>read</strong></p>
 <a class="ansibleOptionLink" href="#parameter-read" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
@@ -870,33 +891,37 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-rename"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-rename"><strong>rename</strong></p>
 <a class="ansibleOptionLink" href="#parameter-rename" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.10.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>New name for policy</p>
-<p>Applies to snapshot, NFS, SMB and network access policies.</p>
+<p>Applies to NFS, SMB and network access policies.</p>
 <p>WORM data policies cannot be renamed.</p>
-<p>Purity//FB up to at least 4.6.4 (REST 2.21) ignores a new name for snapshot policies; the module fails instead of reporting a rename the array did not perform.</p>
+<p>Snapshot policies cannot be renamed on any Purity//FB release (4.6.4 ignores the new name, 4.8.8 rejects the request); the module fails rather than report a rename the array did not perform.</p>
+<p>A policy cannot be moved into, out of or between realms. For a policy in a realm give the new name without a realm, in which case the policy keeps its realm, or as <code class="docutils literal notranslate"><span class="pre">realm::name</span></code> with the realm of <em>name</em>. Any other realm is refused.</p>
+<p>If <em>name</em> no longer exists and a policy with the new name does, the rename is taken as already applied. For NFS, SMB, snapshot and WORM policies the task fails when neither policy exists, or when <em>name</em> exists and another policy already has the new name.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-replica_link"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-replica-link"><strong>replica_link</strong></p>
 <a class="ansibleOptionLink" href="#parameter-replica_link" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List of filesystem replica links to add to a policy on creation</p>
 <p>To amend policy members use the <em>everpure.flashblade.purefb_fs_replica</em> module</p>
+<p>A replica link is named after its local file system, which must be in the same realm as the policy, or outside of any realm when the policy is (<code class="docutils literal notranslate"><span class="pre">realm::filesystem</span></code> for a policy in a realm).</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-retention_lock"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-retention-lock"><strong>retention_lock</strong></p>
 <a class="ansibleOptionLink" href="#parameter-retention_lock" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.19.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>State of policy attributes after creation.</p>
 <p>If set to <em>locked</em> then values of the policy attributes are not allowed to change.</p>
-<p>If set to <em>locked</em> then values of the policy attributes can be changed.</p>
+<p>If set to <em>unlocked</em> then values of the policy attributes can be changed.</p>
+<p>A new policy is created <em>unlocked</em> when not set.</p>
 <p>Changing from <em>unlocked</em> to <em>locked</em> is allowed, but to change from <em>locked</em> to <em>unlocked</em> will require support from Everpure Technical Services.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
@@ -905,7 +930,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-rule"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-rule"><strong>rule</strong></p>
 <a class="ansibleOptionLink" href="#parameter-rule" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -914,7 +939,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Rules in system wide policies cannot be deleted or modified</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-s3_delimiters"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-s3-delimiters"><strong>s3_delimiters</strong></p>
 <a class="ansibleOptionLink" href="#parameter-s3_delimiters" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -924,7 +949,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>System-wide policy rules cannot be deleted or modified</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-s3_prefixes"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-s3-prefixes"><strong>s3_prefixes</strong></p>
 <a class="ansibleOptionLink" href="#parameter-s3_prefixes" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -933,7 +958,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>System-wide policy rules cannot be deleted or modified</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-secure"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-secure"><strong>secure</strong></p>
 <a class="ansibleOptionLink" href="#parameter-secure" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -949,7 +974,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-security"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-security"><strong>security</strong></p>
 <a class="ansibleOptionLink" href="#parameter-security" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -970,7 +995,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-smb_encryption"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-smb-encryption"><strong>smb_encryption</strong></p>
 <a class="ansibleOptionLink" href="#parameter-smb_encryption" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
@@ -985,7 +1010,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-source_ips"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-source-ips"><strong>source_ips</strong></p>
 <a class="ansibleOptionLink" href="#parameter-source_ips" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -994,7 +1019,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>System-wide policy rules cannot be deleted or modified</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -1010,15 +1035,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-target"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-target"><strong>target</strong></p>
 <a class="ansibleOptionLink" href="#parameter-target" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of policy to copy rule to, or name of the new policy to create when copying a whole policy.</p>
+<p>The target can be in another realm than <em>name</em>, or outside of any realm, for an administrator with access to both. Give it as <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>, or as <code class="docutils literal notranslate"><span class="pre">realm::account/policy</span></code> for an access policy.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-target_rule"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-target-rule"><strong>target_rule</strong></p>
 <a class="ansibleOptionLink" href="#parameter-target_rule" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -1027,7 +1053,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>If not defined the existing rule name is used.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-timezone"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-timezone"><strong>timezone</strong></p>
 <a class="ansibleOptionLink" href="#parameter-timezone" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -1035,7 +1061,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>If not provided, the module will attempt to get the current local timezone from the server</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-user"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-user"><strong>user</strong></p>
 <a class="ansibleOptionLink" href="#parameter-user" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.9.0</em></p>
@@ -1043,7 +1069,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>User in the <em>account</em> that the policy is granted to.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-policy-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -1135,10 +1161,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">object_resources</span><span class="p">:</span><span class="w"> </span><span class="s">"*"</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an empty SMB client policy</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an object store access policy rule for object tagging</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_policy</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test_smb_client</span>
-<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smb_client</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test_os_policy_tagging</span>
+<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">access</span>
+<span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+<span class="w">    </span><span class="nt">rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tagging</span>
+<span class="w">    </span><span class="nt">actions</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3:GetObjectTagging</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3:PutObjectTagging</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3:DeleteObjectTagging</span>
+<span class="w">    </span><span class="nt">object_resources</span><span class="p">:</span><span class="w"> </span><span class="s">"*"</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an SMB client policy with a client rule</span>
@@ -1266,8 +1299,55 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worm1</span>
 <span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worm</span>
 <span class="w">    </span><span class="nt">default_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5d</span>
-<span class="w">    </span><span class="nt">min_rentetion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20h</span>
-<span class="w">    </span><span class="nt">max_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1y</span>
+<span class="w">    </span><span class="nt">min_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20h</span>
+<span class="w">    </span><span class="nt">max_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">52w</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a WORM Data Policy that commits files automatically</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worm_auto</span>
+<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worm</span>
+<span class="w">    </span><span class="nt">default_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5d</span>
+<span class="w">    </span><span class="nt">min_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20h</span>
+<span class="w">    </span><span class="nt">max_retention</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">52w</span>
+<span class="w">    </span><span class="nt">commit_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">autocommit</span>
+<span class="w">    </span><span class="nt">autocommit_delay_on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">creation</span>
+<span class="w">    </span><span class="nt">autocommit_delay_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2h</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an NFS export policy with a client rule in realm realm1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::exports</span>
+<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs</span>
+<span class="w">    </span><span class="nt">client</span><span class="p">:</span><span class="w"> </span><span class="s">"10.0.1.0/24"</span>
+<span class="w">    </span><span class="nt">permission</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rw</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Rename the NFS export policy, which stays in realm realm1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::exports</span>
+<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs</span>
+<span class="w">    </span><span class="nt">rename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exports_old</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a snapshot policy in realm realm1 for a file system of that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::daily</span>
+<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">snapshot</span>
+<span class="w">    </span><span class="nt">every</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">86400</span>
+<span class="w">    </span><span class="nt">keep_for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">604800</span>
+<span class="w">    </span><span class="nt">filesystem</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::fs1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an object store access policy for an account in realm realm1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read_only</span>
+<span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::acct</span>
+<span class="w">    </span><span class="nt">policy_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">access</span>
+<span class="w">    </span><span class="nt">rule</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rule1</span>
+<span class="w">    </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="s">"s3:GetObject"</span>
+<span class="w">    </span><span class="nt">object_resources</span><span class="p">:</span><span class="w"> </span><span class="s">"*"</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 </pre></div>
@@ -1302,7 +1382,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

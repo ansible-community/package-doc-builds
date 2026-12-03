@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_bucket module – Manage Object Store Buckets on a Everpure FlashBlade.<a class="headerlink" href="#everpure-flashblade-purefb-bucket-module-manage-object-store-buckets-on-a-everpure-flashblade" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -363,7 +363,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -386,6 +386,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-account" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Object Store Account for Bucket.</p>
+<p>An account in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::account</span></code>.</p>
+<p>The task fails, and nothing is changed, when <em>name</em> and <em>account</em> are not in the same realm or when the bucket exists and belongs to another account.</p>
+<p>An account that does not exist fails the task, except with <em>state=absent</em>, which then reports no change. See <em>state</em>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -401,6 +404,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.15.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>If set to true, adding bucket policies that grant public access to a bucket is not allowed.</p>
+<p>A bucket that is created with this option and <em>block_public_access</em> both set to <code class="docutils literal notranslate"><span class="pre">false</span></code> is made public. It is given a bucket access policy with a rule that allows <code class="docutils literal notranslate"><span class="pre">s3:GetObject</span></code> to everyone.</p>
+<p>The array refuses that rule while the object store account has its own <em>block_new_public_policies</em> set to <code class="docutils literal notranslate"><span class="pre">true</span></code>. Such a task fails before the bucket is created. Lift the setting of the account first, for example with <a class="reference internal" href="purefb_s3acc_module.html#ansible-collections-everpure-flashblade-purefb-s3acc-module"><span class="std std-ref">everpure.flashblade.purefb_s3acc</span></a>.</p>
+<p>While the object store account has its own <em>block_public_access</em> set to <code class="docutils literal notranslate"><span class="pre">true</span></code>, such a bucket can be read by the authorized users of the account only.</p>
+<p>The rule is added only when the bucket is created. On a bucket that exists only the two settings are changed. Its rules are managed with <a class="reference internal" href="purefb_bucket_access_module.html#ansible-collections-everpure-flashblade-purefb-bucket-access-module"><span class="std std-ref">everpure.flashblade.purefb_bucket_access</span></a>.</p>
+<p>A bucket that exists without a public rule therefore stays not public. A task that sets both options to <code class="docutils literal notranslate"><span class="pre">false</span></code> on such a bucket changes the two settings where they differ and says in <code class="docutils literal notranslate"><span class="pre">msg</span></code> that the bucket is not public.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
@@ -528,7 +536,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Whether the <em>quota</em> value is enforced or not.</p>
-<p>If not provided the object store account default value will be used.</p>
+<p>If not provided when the bucket is created, the default bucket hard limit setting of the object store account is used.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
@@ -597,6 +605,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Bucket Name.</p>
+<p>A task manages one bucket. A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused.</p>
+<p>A bucket in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::bucket</span></code> and belongs to an account of the same realm, so <em>account</em> carries the same realm prefix.</p>
+<p>The realm is never taken from <em>account</em> or from the identity that runs the task. A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -638,6 +649,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>User byte quota in B, K, M, G, T or P units.</p>
 <p>Range must be between 1 byte and 9.22 exabytes.</p>
 <p>Setting to 0 will allow the bucket size to be unlimited.</p>
+<p>A size is a whole number followed directly by one unit letter, in either letter case, for example <code class="docutils literal notranslate"><span class="pre">500B</span></code>, <code class="docutils literal notranslate"><span class="pre">10G</span></code> or <code class="docutils literal notranslate"><span class="pre">10g</span></code>. The units are multiples of 1024, so <code class="docutils literal notranslate"><span class="pre">1K</span></code> is 1024 bytes.</p>
+<p>An unlimited bucket is asked for with <code class="docutils literal notranslate"><span class="pre">0</span></code> alone, without a unit.</p>
+<p>Any other text fails the task before the array is contacted. That includes a number without a unit (<code class="docutils literal notranslate"><span class="pre">10</span></code>), a unit of two letters (<code class="docutils literal notranslate"><span class="pre">10GB</span></code>), a decimal number (<code class="docutils literal notranslate"><span class="pre">1.5G</span></code>) and a blank anywhere in the value (<code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">G</span></code>).</p>
+<p>With <em>state=absent</em> the quota is not used and is not checked.</p>
+<p>If not provided when the bucket is created, the default bucket quota of the object store account is used.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -677,6 +693,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Create, delete or modifies a bucket.</p>
+<p><code class="docutils literal notranslate"><span class="pre">absent</span></code> reports no change, with a message, when the array says that the object store account does not exist, which is also its answer when the realm of the account does not exist.</p>
+<p>With names in a realm that the identity of the task is not shown, <code class="docutils literal notranslate"><span class="pre">absent</span></code> fails the task.</p>
+<p>The array gives a realm-scoped administrator the same answer for an account outside of any realm, so for such an administrator the module cannot tell an account it is not shown from one that does not exist.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;present&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -729,6 +748,13 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">quota</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10G</span>
 <span class="w">    </span><span class="nt">hard_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create new bucket named foo in account bar of realm tenant1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_bucket</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant1::foo</span>
+<span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant1::bar</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
@@ -813,7 +839,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

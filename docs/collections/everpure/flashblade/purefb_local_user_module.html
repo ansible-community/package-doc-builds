@@ -27,7 +27,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages" href="purefb_messages_module.html" />
+    <link rel="next" title="everpure.flashblade.purefb_maintenance module – Manage the FlashBlade maintenance window" href="purefb_maintenance_module.html" />
     <link rel="prev" title="everpure.flashblade.purefb_local_group module – Manage FlashBlade Local Directory Service groups" href="purefb_local_group_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_local_user module – Manage FlashBlade Local Directory Service users<a class="headerlink" href="#everpure-flashblade-purefb-local-user-module-manage-flashblade-local-directory-service-users" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -365,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -467,9 +467,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-groups" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List of non-primary local group names the user should belong to.</p>
+<p>The groups must exist in the same LDS and are named without a realm prefix. Group names are compared without regard to case.</p>
 <p>When set, the module reconciles the user’s group memberships against this list via <code class="docutils literal notranslate"><span class="pre">/directory-services/local/users/members</span></code>.</p>
 <p>The primary group (either the current one or a newly requested one) is never removed via this list - the API disallows removing the primary group edge.</p>
-<p>After a primary-group change the former primary remains a regular member; if it is not listed here, a second run removes it.</p>
+<p>After a primary-group change the former primary remains a regular member. When <em>groups</em> is set and does not list it, that membership is removed in the same run.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -505,6 +506,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-local_directory_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the Local Directory Service that owns this user.</p>
+<p>For an LDS in a realm use the realm-qualified name <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>.</p>
+<p>A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
+<p>The module fails when the LDS does not exist or cannot be managed by the user running the task. With <em>state=absent</em> an LDS that does not exist means that there is nothing to delete.</p>
 <p>Attach LDSes to servers via <a class="reference internal" href="purefb_server_module.html#ansible-collections-everpure-flashblade-purefb-server-module"><span class="std std-ref">everpure.flashblade.purefb_server</span></a>.</p>
 </div></td>
 </tr>
@@ -513,6 +517,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the local user inside the LDS.</p>
+<p>The name never takes a realm prefix; the realm is part of <em>local_directory_service</em>.</p>
+<p>A task manages one user. A name that contains a comma is refused, because the array reads a comma as the separator of a list of names. The same holds for <em>local_directory_service</em>, <em>new_name</em>, <em>primary_group</em> and <em>groups</em>.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -521,6 +527,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>New name for the user. Uses the <code class="docutils literal notranslate"><span class="pre">LocalUserPatch.name</span></code> field.</p>
 <p>Rejected for built-in users.</p>
+<p>Idempotent when <em>name</em> no longer exists and a user named <em>new_name</em> exists in the same LDS; the module then continues with that user. It fails without changing anything when both names exist, or when <em>name</em> does not exist and <em>new_name</em> is a built-in user.</p>
+<p>The module cannot tell that user from one that never had the old name, so it warns when the other options of the task change the user. A password that <em>force_password_reset</em> sets again on every run does not count as such a change.</p>
+<p>The array matches user names without regard to case and does not rename a user to another spelling of its own name; such a request changes nothing.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -539,7 +548,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the local group that is the user’s primary group.</p>
 <p>Required when <em>state=present</em> - the array will not create a user without one.</p>
-<p>The primary group must already exist in the same LDS.</p>
+<p>The primary group must already exist in the same LDS. It is named without a realm prefix, also when the LDS is in a realm.</p>
+<p>The array accepts a new primary group for an existing user only when the user is already a member of that group, so the module adds the membership before it changes the primary group.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -624,6 +634,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create local user 'bob' in the local directory service of a realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_local_user</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bob</span>
+<span class="w">    </span><span class="nt">local_directory_service</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myrealm::myserver_local</span>
+<span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="s">"s3cret!"</span>
+<span class="w">    </span><span class="nt">primary_group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">staff</span>
+<span class="w">    </span><span class="nt">groups</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">developers</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Disable local user</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_local_user</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alice</span>
@@ -654,7 +675,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Pure Storage Ansible Team (&#64;avk)</p></li>
+<li><p>Everpure Ansible Team (&#64;avk)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -674,14 +695,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="purefb_local_group_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_local_group module – Manage FlashBlade Local Directory Service groups" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="purefb_messages_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="purefb_maintenance_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_maintenance module – Manage the FlashBlade maintenance window" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

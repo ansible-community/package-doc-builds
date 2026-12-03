@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="everpure.flashblade.purefb_mgmt_policy module – Manage FlashBlade Management Access Policies and their rules" href="purefb_mgmt_policy_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages" href="purefb_messages_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="everpure.flashblade.purefb_messages module – List, flag or unflag FlashBlade Alert Messages" href="purefb_messages_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_mgmt_auth_policy module – Manage FlashBlade Management Authentication Policies and their members<a class="headerlink" href="#everpure-flashblade-purefb-mgmt-auth-policy-module-manage-flashblade-management-authentication-policies-and-their-members" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -359,6 +359,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>Management authentication policies define which authentication factors (password, SSH key/certificate/FIDO2 key) admins must or may present. Currently the SSH interface is supported.</p></li>
 <li><p>Reconcile the declarative list of members (admins and/or the array) the policy is attached to.</p></li>
 <li><p>A member can be attached to at most one management authentication policy at a time; the array does not move members between policies implicitly.</p></li>
+<li><p>Management authentication policies are array-level objects and cannot be placed in a realm. An administrator whose access is limited to a realm may not read or change them; run this module as an administrator with array-wide access.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -366,7 +367,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -486,6 +487,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-members/name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of the member (a local admin name, or the FlashBlade array name for <em>type=array</em>).</p>
+<p>An admin is named without a realm prefix, whatever the scope of its management access policies. Admins are array-level objects, so a realm-qualified name (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>) matches no admin.</p>
+<p>Member names are compared without regard to letter case, as the array does, so a member written in another letter case than the array stores is the same member.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
@@ -505,6 +508,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the management authentication policy.</p>
+<p>The array refuses a realm-qualified name (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>).</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -668,7 +672,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Pure Storage Ansible Team (&#64;avk)</p></li>
+<li><p>Everpure Ansible Team (&#64;avk)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -687,7 +691,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_messages_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_messages_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_messages module – List, flag or unflag FlashBlade Alert Messages" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="purefb_mgmt_policy_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_mgmt_policy module – Manage FlashBlade Management Access Policies and their rules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -695,7 +699,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

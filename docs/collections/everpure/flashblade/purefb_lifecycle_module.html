@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="everpure.flashblade.purefb_local_ds module – Manage FlashBlade Local Directory Services" href="purefb_local_ds_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_lag module – Manage FlashBlade Link Aggregation Groups" href="purefb_lag_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="everpure.flashblade.purefb_legal_hold module – Manage FlashBlade file legal holds" href="purefb_legal_hold_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_lifecycle module – Manage FlashBlade object lifecycles<a class="headerlink" href="#everpure-flashblade-purefb-lifecycle-module-manage-flashblade-object-lifecycles" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -363,7 +363,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -402,6 +402,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-bucket" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Bucket the lifecycle rule applies to</p>
+<p>For a bucket in a realm use <code class="docutils literal notranslate"><span class="pre">realm::bucket</span></code>. A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
+<p>The name of one bucket is needed. A pattern or a list of names is refused. The letter case of the name does not matter.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -481,6 +483,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Time after which current versions will be marked expired.</p>
 <p>Enter as days (d) or weeks (w). Range is 1 - 2147483647 days.</p>
+<p>On an existing rule this takes the place of a date set with <em>keep_current_until</em>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -490,6 +493,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Date after which current versions will be marked expired.</p>
 <p>Enter as date in form YYYY-MM-DD.</p>
+<p>On an existing rule this takes the place of a duration set with <em>keep_current_for</em>.</p>
 <p><strong>Note:</strong> setting a date in the past will delete ALL objects with the value of <em>prefix</em> as they are created.</p>
 </div></td>
 </tr>
@@ -517,6 +521,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the lifecycle rule</p>
+<p>The name is given without the bucket and without a realm.</p>
+<p>The letter case of a rule name matters, <code class="docutils literal notranslate"><span class="pre">Rule1</span></code> and <code class="docutils literal notranslate"><span class="pre">rule1</span></code> are two rules.</p>
+<p>A name that holds a comma is refused, the array reads it as a list of names.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -548,6 +555,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Create or delete lifecycle rule</p>
+<p><code class="docutils literal notranslate"><span class="pre">absent</span></code> reports no change, with a message, when the array says that the bucket does not exist, which is also its answer when the account or the realm of the bucket does not exist. Any other failure to read the bucket fails the task.</p>
+<p>The array gives the same answer to a realm-scoped administrator for every bucket outside its realm, so the module cannot tell such a bucket from one that does not exist.</p>
+<p>When <em>bucket</em> names a realm, <code class="docutils literal notranslate"><span class="pre">absent</span></code> reads that realm before it reports no change. The task fails when the realm is not shown to the identity of the task, because the bucket may then exist and keep its rule. A realm that does not exist has no bucket, which is no change.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -589,6 +599,13 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">prefix</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a lifecycle rule called bar for bucket foo in realm tenant1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_lifecycle</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
+<span class="w">    </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant1::foo</span>
+<span class="w">    </span><span class="nt">keep_current_for</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30d</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Modify a lifecycle rule</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_lifecycle</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
@@ -627,7 +644,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_lag_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_lag module – Manage FlashBlade Link Aggregation Groups" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_legal_hold_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_legal_hold module – Manage FlashBlade file legal holds" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="purefb_local_ds_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_local_ds module – Manage FlashBlade Local Directory Services" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -635,7 +652,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

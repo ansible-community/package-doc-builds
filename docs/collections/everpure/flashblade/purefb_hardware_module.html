@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_hardware module – Manage FlashBlade Hardware<a class="headerlink" href="#everpure-flashblade-purefb-hardware-module-manage-flashblade-hardware" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -355,7 +355,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Enable or disable FlashBlade visual identification lights and set connector parameters</p></li>
+<li><p>Enable or disable FlashBlade visual identification lights and set connector parameters.</p></li>
+<li><p>Connectors are managed through the <code class="docutils literal notranslate"><span class="pre">/network-interfaces/connectors</span></code> endpoint on arrays with REST API version 2.17 or higher and through the deprecated <code class="docutils literal notranslate"><span class="pre">/hardware-connectors</span></code> endpoint on older arrays.</p></li>
+<li><p>Changing the speed or breakout of a connector is disruptive, requires a transceiver to be inserted and the port must not be a member of a link aggregation group. Remove the port from its LAG with <a class="reference internal" href="purefb_lag_module.html#ansible-collections-everpure-flashblade-purefb-lag-module"><span class="std std-ref">everpure.flashblade.purefb_lag</span></a> first.</p></li>
+<li><p>The legacy pair <em>speed</em> and <em>ports</em> and the pair <em>port_speed</em> and <em>lanes_per_port</em> describe the same configuration in two forms and cannot be combined. Only the <em>port_speed</em> form can configure 200Gb and 400Gb ports.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -415,6 +418,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-enabled" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>State of the component identification LED</p>
+<p>Components without an identification LED, such as connectors and power supplies, report no LED state. <code class="docutils literal notranslate"><span class="pre">false</span></code> is ignored with a warning and <code class="docutils literal notranslate"><span class="pre">true</span></code> fails.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
@@ -458,17 +462,55 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-lanes_per_port"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-hardware-module-parameter-lanes-per-port"><strong>lanes_per_port</strong></p>
+<a class="ansibleOptionLink" href="#parameter-lanes_per_port" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>If the component specified is a connector, the number of lanes that make up each port in the connector</p>
+<p>Must be set together with <em>port_speed</em></p>
+<p>Requires Purity//FB with REST API version 2.20 or higher</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">1</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">2</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">4</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">8</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-hardware-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of hardware component</p>
 </div></td>
 </tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-port_speed"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-hardware-module-parameter-port-speed"><strong>port_speed</strong></p>
+<a class="ansibleOptionLink" href="#parameter-port_speed" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>If the component specified is a connector, the configured speed of each port in the connector in gigabits-per-second</p>
+<p>Must be set together with <em>lanes_per_port</em></p>
+<p>Requires Purity//FB with REST API version 2.20 or higher</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">10</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">25</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">40</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">50</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">100</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">200</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">400</span></code></p></li>
+</ul>
+</div></td>
+</tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-ports"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-hardware-module-parameter-ports"><strong>ports</strong></p>
 <a class="ansibleOptionLink" href="#parameter-ports" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>If the component specificed is a connector, the number of configured ports in the connector</p>
+<td><div class="ansible-option-cell"><p>If the component specified is a connector, the number of configured ports in the connector</p>
+<p>Legacy form, mutually exclusive with <em>port_speed</em> and <em>lanes_per_port</em></p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">1</span></code></p></li>
@@ -498,6 +540,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-speed" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>If the component specified is a connector, set the configured speed of each lane in the connector in gigabits-per-second</p>
+<p>Legacy form, mutually exclusive with <em>port_speed</em> and <em>lanes_per_port</em></p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">10</span></code></p></li>
@@ -535,6 +578,30 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"CH1.FM1.ETH1"</span>
 <span class="w">    </span><span class="nt">speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
 <span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set connector to be 4 x 25Gb breakout ports</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_hardware</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"CH1.FM1.ETH1"</span>
+<span class="w">    </span><span class="nt">port_speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">25</span>
+<span class="w">    </span><span class="nt">lanes_per_port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set connector to be 1 x 100Gb port</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_hardware</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"CH1.FM1.ETH1"</span>
+<span class="w">    </span><span class="nt">port_speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100</span>
+<span class="w">    </span><span class="nt">lanes_per_port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set connector to be 1 x 400Gb port</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_hardware</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"CH1.FM1.ETH1"</span>
+<span class="w">    </span><span class="nt">port_speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">400</span>
+<span class="w">    </span><span class="nt">lanes_per_port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
@@ -583,7 +650,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

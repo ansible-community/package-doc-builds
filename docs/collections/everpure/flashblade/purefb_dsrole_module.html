@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_dsrole module – Configure FlashBlade Management Directory Service Roles<a class="headerlink" href="#everpure-flashblade-purefb-dsrole-module-configure-flashblade-management-directory-service-roles" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -355,7 +355,13 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Set or erase directory services role configurations.</p></li>
+<li><p>Create, update or delete directory service role mappings. A mapping ties a directory service group to the management access policies, or the legacy role, that its members receive on the FlashBlade.</p></li>
+<li><p>The built-in mappings <code class="docutils literal notranslate"><span class="pre">array_admin</span></code>, <code class="docutils literal notranslate"><span class="pre">ops_admin</span></code>, <code class="docutils literal notranslate"><span class="pre">readonly</span></code> and <code class="docutils literal notranslate"><span class="pre">storage_admin</span></code> are updated in place and cleared, rather than deleted, with <em>state=absent</em>. A built-in mapping missing from the array is created.</p></li>
+<li><p>Any other <em>name</em> is a custom mapping, which is created and deleted.</p></li>
+<li><p>Mappings are array-level objects. A mapping cannot be created in a realm, so the module refuses a realm-qualified <em>name</em> (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>).</p></li>
+<li><p>Access to a realm is granted by naming in <em>policies</em> a management access policy whose rules are scoped to that realm, created with <a class="reference internal" href="purefb_mgmt_policy_module.html#ansible-collections-everpure-flashblade-purefb-mgmt-policy-module"><span class="std std-ref">everpure.flashblade.purefb_mgmt_policy</span></a>. Such a policy is an array-level object as well and is named without a realm prefix.</p></li>
+<li><p>Mappings are managed by an administrator with array-wide access. The array refuses an administrator whose access is limited to a realm the read of a mapping, so every task run as that administrator fails with the array’s message.</p></li>
+<li><p>Requires FlashBlade REST API version 2.14 or later (Purity//FB 4.4.2+). <em>policies</em> requires REST API version 2.19 or later (Purity//FB 4.6.1+).</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +369,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -423,6 +429,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Sets the common Name (CN) of the configured directory service group containing users for the FlashBlade. This name should be just the Common Name of the group without the CN= specifier.</p>
 <p>Common Names should not exceed 64 characters in length.</p>
+<p>Compared case-insensitively with the array’s value.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -431,6 +438,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Specifies where the configured group is located in the directory tree. This field consists of Organizational Units (OUs) that combine with the base DN attribute and the configured group CNs to complete the full Distinguished Name of the groups. The group base should specify OU= for each OU and multiple OUs should be separated by commas. The order of OUs is important and should get larger in scope from left to right.</p>
 <p>Each OU should not exceed 64 characters in length.</p>
+<p>Compared case-insensitively with the array’s value.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -462,6 +470,32 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dsrole-module-parameter-name"><strong>name</strong></p>
+<a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of the directory service role mapping.</p>
+<p>Defaults to <em>role</em>, which addresses the built-in mapping of that name.</p>
+<p>Mappings are array-level objects, so a realm-qualified name (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>) is refused.</p>
+<p>This is the name of one mapping. A name with a comma, which the array reads as a separator of names, is refused.</p>
+<p>The name is matched without regard to letter case, as the array does, so a built-in mapping is recognised in any letter case.</p>
+<p>One of <em>name</em> or <em>role</em> is required.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-policies"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dsrole-module-parameter-policies"><strong>policies</strong></p>
+<a class="ansibleOptionLink" href="#parameter-policies" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>List of management access policy names granted by the mapping.</p>
+<p>The mapping’s policy set is reconciled to this list. Policies are attached before any are detached, and names are compared case-insensitively. At least one policy is required.</p>
+<p>A policy whose rules are scoped to a realm grants access to that realm only. Management access policies are array-level objects, so every policy is named without a realm prefix and a realm-qualified name (<code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>) is refused.</p>
+<p>Each policy is an entry of its own. An entry with a comma, which the array reads as a separator of names, is refused.</p>
+<p>Requires REST API version 2.19 or later.</p>
+<p>Mutually exclusive with <em>role</em>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dsrole-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -480,9 +514,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-role"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dsrole-module-parameter-role"><strong>role</strong></p>
-<a class="ansibleOptionLink" href="#parameter-role" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
+<a class="ansibleOptionLink" href="#parameter-role" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The directory service role to work on</p>
+<td><div class="ansible-option-cell"><p>The legacy role granted by the mapping. Ensures the management access policy of the same name is attached to the mapping; other attached policies are left in place. Use <em>policies</em> to set the exact policy set.</p>
+<p>Below REST API version 2.19 the array replaces the mapping’s single role instead.</p>
+<p>Mutually exclusive with <em>policies</em>. One of <em>role</em> or <em>policies</em> is required with <em>state=present</em>.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;array_admin&quot;</span></code></p></li>
@@ -550,6 +586,54 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">opsgroup</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e31060a7-21fc-e277-6240-25983c6c4592</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a custom mapping granting two management access policies</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dsrole</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs-operators</span>
+<span class="w">    </span><span class="nt">group_base</span><span class="p">:</span><span class="w"> </span><span class="s">"OU=PureGroups"</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs-ops</span>
+<span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">readonly</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs_admins</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e31060a7-21fc-e277-6240-25983c6c4592</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a custom mapping granting a legacy role</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dsrole</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auditors</span>
+<span class="w">    </span><span class="nt">group_base</span><span class="p">:</span><span class="w"> </span><span class="s">"OU=PureGroups"</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">audit</span>
+<span class="w">    </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">readonly</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e31060a7-21fc-e277-6240-25983c6c4592</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a management access policy granting the admin role in realm1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_mgmt_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1-admin</span>
+<span class="w">    </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1</span>
+<span class="w">          </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e31060a7-21fc-e277-6240-25983c6c4592</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a custom mapping granting a group access to realm1 only</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dsrole</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1-admins</span>
+<span class="w">    </span><span class="nt">group_base</span><span class="p">:</span><span class="w"> </span><span class="s">"OU=PureGroups"</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1-admins</span>
+<span class="w">    </span><span class="nt">policies</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1-admin</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e31060a7-21fc-e277-6240-25983c6c4592</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete a custom mapping</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dsrole</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs-operators</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e31060a7-21fc-e277-6240-25983c6c4592</span>
 </pre></div>
 </div>
 <section id="authors">
@@ -582,7 +666,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

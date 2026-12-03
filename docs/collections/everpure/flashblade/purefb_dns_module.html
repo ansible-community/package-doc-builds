@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_dns module – Configure FlashBlade DNS settings<a class="headerlink" href="#everpure-flashblade-purefb-dns-module-configure-flashblade-dns-settings" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -357,6 +357,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <ul class="simple">
 <li><p>Set or erase configuration for the DNS settings.</p></li>
 <li><p>Nameservers provided will overwrite any existing nameservers.</p></li>
+<li><p>Nameservers may be DNS over HTTPS endpoints validated by a CA certificate or certificate group. This requires REST API 2.25 (Purity//FB 4.8.0) or higher.</p></li>
+<li><p>A DNS configuration in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. Its <em>source</em>, <em>ca_certificate</em> and <em>ca_certificate_group</em> are objects of the same realm and carry the same prefix.</p></li>
+<li><p>An array-level DNS configuration can be shared with a realm using <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>. It keeps its name, without a realm prefix.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -364,7 +367,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -390,6 +393,34 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-ca_certificate"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-ca-certificate"><strong>ca_certificate</strong></p>
+<a class="ansibleOptionLink" href="#parameter-ca_certificate" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of an existing certificate used to validate DNS over HTTPS nameservers.</p>
+<p>Only valid when every nameserver is an <code class="docutils literal notranslate"><span class="pre">https://</span></code> endpoint. The array drops the reference when the nameservers revert to IP addresses.</p>
+<p>Mutually exclusive with <em>ca_certificate_group</em>.</p>
+<p>A configuration in a realm takes a certificate of the same realm, named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>.</p>
+<p>The array takes this reference only in the spelling it stored, so the module sends the name as the array returns it, whatever the case given.</p>
+<p>The value is the name of one certificate. A value with a comma or a <code class="docutils literal notranslate"><span class="pre">*</span></code>, which the array reads as a list of names or as a pattern, is refused.</p>
+<p>Requires REST API 2.25 (Purity//FB 4.8.0) or higher.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-ca_certificate_group"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-ca-certificate-group"><strong>ca_certificate_group</strong></p>
+<a class="ansibleOptionLink" href="#parameter-ca_certificate_group" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of an existing certificate group used to validate DNS over HTTPS nameservers.</p>
+<p>Only valid when every nameserver is an <code class="docutils literal notranslate"><span class="pre">https://</span></code> endpoint. The array drops the reference when the nameservers revert to IP addresses.</p>
+<p>Mutually exclusive with <em>ca_certificate</em>.</p>
+<p>A configuration in a realm takes a certificate group of the same realm, named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>.</p>
+<p>The array takes this reference only in the spelling it stored, so the module sends the name as the array returns it, whatever the case given.</p>
+<p>The value is the name of one certificate group. A value with a comma or a <code class="docutils literal notranslate"><span class="pre">*</span></code>, which the array reads as a list of names or as a pattern, is refused.</p>
+<p>Requires REST API 2.25 (Purity//FB 4.8.0) or higher.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-client-id"><strong>client_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -399,6 +430,18 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-context"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-context"><strong>context</strong></p>
+<a class="ansibleOptionLink" href="#parameter-context" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of fleet member on which to perform the operation.</p>
+<p>This requires the array receiving the request is a member of a fleet and the context name to be a member of the same fleet.</p>
+<p>Requires REST API 2.25 (Purity//FB 4.8.0) or higher.</p>
+<p>When set, <em>source</em> is not checked against the array receiving the request, because network interface names belong to the fleet member, which rejects an unknown interface itself.</p>
+<p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-disable_warnings"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-disable-warnings"><strong>disable_warnings</strong></p>
 <a class="ansibleOptionLink" href="#parameter-disable_warnings" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.18.0</em></p>
@@ -411,21 +454,21 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-domain"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-domain"><strong>domain</strong></p>
 <a class="ansibleOptionLink" href="#parameter-domain" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Domain suffix to be appended when performing DNS lookups.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-fb_url"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-fb-url"><strong>fb_url</strong></p>
 <a class="ansibleOptionLink" href="#parameter-fb_url" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>FlashBlade management IP address or Hostname.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-id_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-id-token"><strong>id_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-id_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -435,7 +478,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires a matching API Client to be registered on the array (see <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>).</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-issuer"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-issuer"><strong>issuer</strong></p>
 <a class="ansibleOptionLink" href="#parameter-issuer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -444,7 +487,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-key_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-key-id"><strong>key_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-key_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -453,23 +496,29 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the DNS configuration.</p>
 <p>Default value only supported for management service</p>
+<p>A configuration in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. It supports only the <code class="docutils literal notranslate"><span class="pre">data</span></code> service and needs a <em>source</em> when it is created.</p>
+<p>A name without a realm prefix is an array-level configuration. A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
+<p>The array matches names without regard to case, and so does the module.</p>
+<p>A task manages one configuration. A name with a comma, which the array reads as a list of names, is refused.</p>
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;management&quot;</span></code></p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-nameservers"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-nameservers"><strong>nameservers</strong></p>
 <a class="ansibleOptionLink" href="#parameter-nameservers" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>List of up to 3 unique DNS server IP addresses. These can be IPv4 or IPv6 - No validation is done of the addresses is performed.</p>
+<td><div class="ansible-option-cell"><p>List of up to 3 unique DNS servers.</p>
+<p>Each entry is an IPv4 or IPv6 address, or a DNS over HTTPS endpoint of the form <code class="docutils literal notranslate"><span class="pre">https://&lt;ip&gt;[:&lt;port&gt;]/&lt;path&gt;</span></code>. HTTPS endpoints must use an IP address, not a hostname, and a configuration uses either all HTTPS endpoints or all IP addresses, never a mix.</p>
+<p>HTTPS endpoints require REST API 2.25 (Purity//FB 4.8.0) or higher and one of <em>ca_certificate</em> or <em>ca_certificate_group</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -478,7 +527,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-private-key-password"><strong>private_key_password</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -486,12 +535,13 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Password protecting <em>private_key_file</em>, if encrypted.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-service"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-service"><strong>service</strong></p>
 <a class="ansibleOptionLink" href="#parameter-service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The service utilizing the DNS configuration.</p>
 <p>Only aplicable when creating a new DNS configuration.</p>
+<p>A configuration in a realm supports only <code class="docutils literal notranslate"><span class="pre">data</span></code>.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;management&quot;</span></code></p></li>
@@ -499,15 +549,18 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-source"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-source"><strong>source</strong></p>
 <a class="ansibleOptionLink" href="#parameter-source" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>A virtual network interface (vip)</p>
-<p>The network interfaces must have a <em>service</em> value of <em>data</em></p>
+<p>The network interface of an array-level configuration must have a <em>service</em> value of <em>data</em>.</p>
+<p>A configuration and its source must be in the same realm, or both at array level. A configuration in a realm takes a network interface of that realm, named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>, normally the <code class="docutils literal notranslate"><span class="pre">egress-only</span></code> interface of the realm.</p>
+<p>A configuration in a realm needs a source when it is created, and the module does not clear it, so an empty string is refused for it.</p>
+<p>The value is the name of one network interface. A value with a comma or a <code class="docutils literal notranslate"><span class="pre">*</span></code>, which the array reads as a list of names or as a pattern, is refused.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -519,7 +572,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-dns-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -552,6 +605,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set a data DNS configuration on another fleet member</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dns</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">server1</span>
+<span class="w">    </span><span class="nt">domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">everpuredata.com</span>
+<span class="w">    </span><span class="nt">nameservers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.8.8.8</span>
+<span class="w">    </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fleet-member-2</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete exisitng management DNS settings</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_dns</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
@@ -565,6 +628,26 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">nameservers</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.8.8.8</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.8.4.4</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Use DNS over HTTPS validated by an imported CA certificate</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dns</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">server1</span>
+<span class="w">    </span><span class="nt">domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">everpuredata.com</span>
+<span class="w">    </span><span class="nt">nameservers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://192.0.2.53/dns-query</span>
+<span class="w">    </span><span class="nt">ca_certificate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">doh-ca</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a DNS configuration in realm realm-1 using the realm's egress-only interface</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_dns</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::dns</span>
+<span class="w">    </span><span class="nt">domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">everpuredata.com</span>
+<span class="w">    </span><span class="nt">nameservers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.8.8.8</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::egress</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 </pre></div>
@@ -599,7 +682,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

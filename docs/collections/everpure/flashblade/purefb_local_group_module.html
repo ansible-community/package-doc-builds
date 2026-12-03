@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_local_group module – Manage FlashBlade Local Directory Service groups<a class="headerlink" href="#everpure-flashblade-purefb-local-group-module-manage-flashblade-local-directory-service-groups" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -358,6 +358,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>Create, update, rename or delete a local group in a FlashBlade Local Directory Service (LDS). These are the SMB/NFS local identities that live inside an LDS attached to a FlashBlade server.</p></li>
 <li><p>Requires FlashBlade REST API version 2.24 or later (Purity//FB 4.6.8+).</p></li>
 <li><p>User memberships can be managed inline via the <em>local_users</em> option. If you also drive membership from the user side (via <a class="reference internal" href="purefb_local_user_module.html#ansible-collections-everpure-flashblade-purefb-local-user-module"><span class="std std-ref">everpure.flashblade.purefb_local_user</span></a>), only manage a given (user,group) edge from one side in a single playbook run.</p></li>
+<li><p>A group belongs to its LDS and, with it, to the realm of that LDS. A group of an LDS in a realm is addressed with the realm-qualified name of the LDS in <em>local_directory_service</em> and its own name without a realm. A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -365,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -489,6 +490,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-local_directory_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the Local Directory Service that owns this group.</p>
+<p>For an LDS in a realm use the realm-qualified name <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>.</p>
+<p>The LDS has to exist. The module fails when the array does not find it, in check mode as well. With <em>state=absent</em> a group of an LDS that does not exist is reported as absent.</p>
+<p>The option names one LDS. A name that contains a comma is refused.</p>
 <p>Attach LDSes to servers via <a class="reference internal" href="purefb_server_module.html#ansible-collections-everpure-flashblade-purefb-server-module"><span class="std std-ref">everpure.flashblade.purefb_server</span></a>.</p>
 </div></td>
 </tr>
@@ -497,6 +501,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-local_users" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List of local-user names that should be members of this group.</p>
+<p>These are names of users of the same LDS, without a realm prefix. They are compared without regard to case, as the array matches them.</p>
 <p>When set, the module reconciles the group’s user members against this list via <code class="docutils literal notranslate"><span class="pre">/directory-services/local/groups/members</span></code> filtered to user members (nested-group and external members are unaffected).</p>
 <p>The option is named <em>local_users</em> rather than <em>members</em> to reserve option space for future <em>external_members</em> and <em>group_members</em> without a breaking rename.</p>
 </div></td>
@@ -506,6 +511,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the local group inside the LDS.</p>
+<p>The name never takes a realm prefix, also when the LDS is in a realm. A name that contains <code class="docutils literal notranslate"><span class="pre">::</span></code> is refused.</p>
+<p>A name that contains a comma is refused as well. The array reads a comma as the separator of a list of names.</p>
+<p>Both rules apply to <em>new_name</em> too.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -513,6 +521,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-new_name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>New name for the group. Uses the <code class="docutils literal notranslate"><span class="pre">LocalGroupPatch.name</span></code> field.</p>
+<p>Applies to an existing group. A group that does not exist yet is created as <em>name</em>.</p>
+<p>Idempotent when no group is called <em>name</em> and a group called <em>new_name</em> exists in the same LDS. The task then carries on with that group and applies its other options to it. The module cannot tell that group from one that never had the old name, so it warns when this changes the group.</p>
+<p>The module fails without changing anything when <em>name</em> and <em>new_name</em> are two different groups.</p>
+<p>The array matches names without regard to case and does not rename a group to its own name in another spelling, so that is refused.</p>
 <p>Rejected for built-in groups.</p>
 </div></td>
 </tr>
@@ -596,6 +608,15 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create local group 'developers' in the LDS of a realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_local_group</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">developers</span>
+<span class="w">    </span><span class="nt">local_directory_service</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::tenant_local</span>
+<span class="w">    </span><span class="nt">local_users</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alice</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete an empty local group</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_local_group</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">devs</span>
@@ -617,7 +638,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Pure Storage Ansible Team (&#64;avk)</p></li>
+<li><p>Everpure Ansible Team (&#64;avk)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -644,7 +665,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

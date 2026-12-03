@@ -7,7 +7,7 @@
 <meta content="2.28.0" name="antsibull-docs" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages &mdash; Ansible Community Documentation</title>
+  <title>everpure.flashblade.purefb_messages module – List, flag or unflag FlashBlade Alert Messages &mdash; Ansible Community Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=41de9001" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/ansible.css?v=b54c304f" />
       <link rel="stylesheet" type="text/css" href="../../../_static/antsibull-minimal.css" />
@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="everpure.flashblade.purefb_mgmt_auth_policy module – Manage FlashBlade Management Authentication Policies and their members" href="purefb_mgmt_auth_policy_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_local_user module – Manage FlashBlade Local Directory Service users" href="purefb_local_user_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="everpure.flashblade.purefb_maintenance module – Manage the FlashBlade maintenance window" href="purefb_maintenance_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -243,7 +243,7 @@
           <li class="breadcrumb-item"><a href="../../index.html">Collection Index</a></li>
           <li class="breadcrumb-item"><a href="../index.html">Collections in the Everpure Namespace</a></li>
           <li class="breadcrumb-item"><a href="index.html">Everpure.Flashblade</a></li>
-      <li class="breadcrumb-item active">everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages</li>
+      <li class="breadcrumb-item active">everpure.flashblade.purefb_messages module – List, flag or unflag FlashBlade Alert Messages</li>
   <li class="wy-breadcrumbs-aside">
             <!-- Remove main index page as it is no longer editable -->
             
@@ -329,11 +329,11 @@
   
            <div itemprop="articleBody">
              
-  <span class="target" id="ansible-collections-everpure-flashblade-purefb-messages-module"></span><section id="everpure-flashblade-purefb-messages-module-list-flashblade-alert-messages">
-<h1>everpure.flashblade.purefb_messages module – List FlashBlade Alert Messages<a class="headerlink" href="#everpure-flashblade-purefb-messages-module-list-flashblade-alert-messages" title="Link to this heading"></a></h1>
+  <span class="target" id="ansible-collections-everpure-flashblade-purefb-messages-module"></span><section id="everpure-flashblade-purefb-messages-module-list-flag-or-unflag-flashblade-alert-messages">
+<h1>everpure.flashblade.purefb_messages module – List, flag or unflag FlashBlade Alert Messages<a class="headerlink" href="#everpure-flashblade-purefb-messages-module-list-flag-or-unflag-flashblade-alert-messages" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -350,12 +350,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p><a class="reference internal" href="#parameters" id="id3">Parameters</a></p></li>
 <li><p><a class="reference internal" href="#notes" id="id4">Notes</a></p></li>
 <li><p><a class="reference internal" href="#examples" id="id5">Examples</a></p></li>
+<li><p><a class="reference internal" href="#return-values" id="id6">Return Values</a></p></li>
 </ul>
 </nav>
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>List Alert messages based on filters provided</p></li>
+<li><p>List alert messages based on the filters provided.</p></li>
+<li><p>Flag or unflag alerts by name or ID. FlashBlade alerts are flagged when they are raised. Unflagging an alert dismisses it from the default alert listing of the array and flagging it again restores it.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -418,10 +420,24 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-flag"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-flag"><strong>flag</strong></p>
+<a class="ansibleOptionLink" href="#parameter-flag" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>List of alerts to flag, each given as the alert name (its numeric index, for example <code class="docutils literal notranslate"><span class="pre">1</span></code>) or its ID.</p>
+<p>Alerts that are already flagged are left untouched. In check mode the alerts that would be flagged are returned with the intended flagged value.</p>
+<p>When set, only the referenced alerts are returned and the listing options <em>severity</em>, <em>state</em>, <em>flagged</em> and <em>history</em> are ignored.</p>
+<p>Mutually exclusive with <em>unflag</em>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-flagged"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-flagged"><strong>flagged</strong></p>
 <a class="ansibleOptionLink" href="#parameter-flagged" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Show alerts that have been acknowledged or not</p>
+<td><div class="ansible-option-cell"><p>Filter the listing on the flagged attribute of the alerts.</p>
+<p>FlashBlade alerts are flagged when they are raised. An alert becomes unflagged when an administrator dismisses it, for example with <em>unflag</em>.</p>
+<p>The default of <code class="docutils literal notranslate"><span class="pre">false</span></code> lists only dismissed alerts. Set <code class="docutils literal notranslate"><span class="pre">true</span></code> to list the alerts the array itself shows by default.</p>
+<p>Ignored when <em>flag</em> or <em>unflag</em> is set.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -429,16 +445,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-history"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-history"><strong>history</strong></p>
 <a class="ansibleOptionLink" href="#parameter-history" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Historical time period to show alerts for, from present time</p>
-<p>Allowed time period are hour(h), day(d), week(w) and year(y)</p>
+<td><div class="ansible-option-cell"><p>Historical time period to list alerts for, from the present time.</p>
+<p>Allowed time periods are hour(h), day(d), week(w) and year(y).</p>
+<p>Ignored when <em>flag</em> or <em>unflag</em> is set.</p>
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;1w&quot;</span></code></p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-id_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-id-token"><strong>id_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-id_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -448,7 +465,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires a matching API Client to be registered on the array (see <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>).</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-issuer"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-issuer"><strong>issuer</strong></p>
 <a class="ansibleOptionLink" href="#parameter-issuer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -457,7 +474,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-key_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-key-id"><strong>key_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-key_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -466,7 +483,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -475,7 +492,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-private-key-password"><strong>private_key_password</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -483,11 +500,12 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Password protecting <em>private_key_file</em>, if encrypted.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-severity"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-severity"><strong>severity</strong></p>
 <a class="ansibleOptionLink" href="#parameter-severity" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>severity of the alerts to show</p>
+<td><div class="ansible-option-cell"><p>Severity of the alerts to list.</p>
+<p>Ignored when <em>flag</em> or <em>unflag</em> is set.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;all&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -498,17 +516,29 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">[&quot;all&quot;]</span></code></p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>State of alerts to show</p>
+<td><div class="ansible-option-cell"><p>State of the alerts to list.</p>
+<p>Ignored when <em>flag</em> or <em>unflag</em> is set.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code></p></li>
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;open&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;closed&quot;</span></code></p></li>
 </ul>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-unflag"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-parameter-unflag"><strong>unflag</strong></p>
+<a class="ansibleOptionLink" href="#parameter-unflag" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>List of alerts to unflag (dismiss), each given as the alert name (its numeric index, for example <code class="docutils literal notranslate"><span class="pre">1</span></code>) or its ID.</p>
+<p>Alerts that are already unflagged are left untouched. In check mode the alerts that would be unflagged are returned with the intended flagged value.</p>
+<p>When set, only the referenced alerts are returned and the listing options <em>severity</em>, <em>state</em>, <em>flagged</em> and <em>history</em> are ignored.</p>
+<p>Mutually exclusive with <em>flag</em>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -535,7 +565,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </section>
 <section id="examples">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">Examples</a><a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
-<div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Show critical alerts from past 4 weeks that haven't been acknowledged</span>
+<div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Show critical alerts from the past 4 weeks that have been dismissed</span>
 <span class="w">  </span><span class="nt">purefb_messages</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">history</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4w</span>
 <span class="w">    </span><span class="nt">flagged</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
@@ -543,8 +573,53 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">critical</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Show all open alerts from the past day that have not been dismissed</span>
+<span class="w">  </span><span class="nt">purefb_messages</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">history</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1d</span>
+<span class="w">    </span><span class="nt">flagged</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dismiss two known alerts by name</span>
+<span class="w">  </span><span class="nt">purefb_messages</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">unflag</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"1"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"13"</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Restore a dismissed alert by ID</span>
+<span class="w">  </span><span class="nt">purefb_messages</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">flag</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">11111111-2222-3333-4444-555555555555</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 </pre></div>
 </div>
+</section>
+<section id="return-values">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Return Values</a><a class="headerlink" href="#return-values" title="Link to this heading"></a></h2>
+<p>Common return values are documented <a class="reference internal" href="../../../reference_appendices/common_return_values.html#common-return-values"><span class="std std-ref">here</span></a>, the following are the fields unique to this module:</p>
+<table class="longtable ansible-option-table docutils align-default" style="width: 100%">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-purefb_messages"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-messages-module-return-purefb-messages"><strong>purefb_messages</strong></p>
+<a class="ansibleOptionLink" href="#return-purefb_messages" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>The alerts matching the listing filters, or the alerts referenced by <em>flag</em> or <em>unflag</em>, keyed by alert name.</p>
+<p>In check mode an alert that would be patched is returned with the intended flagged value.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">{&quot;1&quot;:</span> <span class="pre">{&quot;code&quot;:</span> <span class="pre">1123,</span> <span class="pre">&quot;component_name&quot;:</span> <span class="pre">&quot;pureuser&quot;,</span> <span class="pre">&quot;component_type&quot;:</span> <span class="pre">&quot;security&quot;,</span> <span class="pre">&quot;created&quot;:</span> <span class="pre">&quot;2026-01-05</span> <span class="pre">08:00:00</span> <span class="pre">UTC&quot;,</span> <span class="pre">&quot;description&quot;:</span> <span class="pre">&quot;The</span> <span class="pre">user</span> <span class="pre">pureuser</span> <span class="pre">is</span> <span class="pre">configured</span> <span class="pre">with</span> <span class="pre">the</span> <span class="pre">default</span> <span class="pre">password.&quot;,</span> <span class="pre">&quot;flagged&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;notified&quot;:</span> <span class="pre">&quot;2026-01-12</span> <span class="pre">08:00:00</span> <span class="pre">UTC&quot;,</span> <span class="pre">&quot;severity&quot;:</span> <span class="pre">&quot;warning&quot;,</span> <span class="pre">&quot;state&quot;:</span> <span class="pre">&quot;open&quot;,</span> <span class="pre">&quot;summary&quot;:</span> <span class="pre">&quot;Insecure</span> <span class="pre">Default</span> <span class="pre">pureuser</span> <span class="pre">Password&quot;,</span> <span class="pre">&quot;updated&quot;:</span> <span class="pre">&quot;2026-01-12</span> <span class="pre">08:00:00</span> <span class="pre">UTC&quot;}}</span></code></p>
+</div></td>
+</tr>
+</tbody>
+</table>
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -567,7 +642,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_local_user_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_local_user module – Manage FlashBlade Local Directory Service users" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_maintenance_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_maintenance module – Manage the FlashBlade maintenance window" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="purefb_mgmt_auth_policy_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_mgmt_auth_policy module – Manage FlashBlade Management Authentication Policies and their members" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -575,7 +650,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

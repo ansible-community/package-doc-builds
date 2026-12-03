@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_pingtrace module – Employ the internal FlashBlade ping and trace mechanisms<a class="headerlink" href="#everpure-flashblade-purefb-pingtrace-module-employ-the-internal-flashblade-ping-and-trace-mechanisms" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -363,7 +363,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -416,6 +416,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Used by ping and trace to specify where to run the operation.</p>
 <p>Valid values are controllers and blades from hardware list.</p>
 <p>If not specified defaults to all available controllers and selected blades</p>
+<p>When <em>source</em> is also given, the component must be one that the array can use that source on. A data interface, for example, is accepted on a blade and refused on a controller.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -430,7 +431,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-destination"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-pingtrace-module-parameter-destination"><strong>destination</strong></p>
 <a class="ansibleOptionLink" href="#parameter-destination" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>IP addtress or hostname used to run ping or trace against.</p>
+<td><div class="ansible-option-cell"><p>IP address or hostname used to run ping or trace against.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -578,7 +579,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-source"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-pingtrace-module-parameter-source"><strong>source</strong></p>
 <a class="ansibleOptionLink" href="#parameter-source" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>IP address or hostname used by ping and trace to specify where to start to run the specified operation</p>
+<td><div class="ansible-option-cell"><p>Used by ping and trace to specify where to start to run the specified operation.</p>
+<p>This is the IP address or the name of a network interface of the array, or the name of a subnet. A hostname is not accepted.</p>
 <p>If not specified will use all available sources</p>
 </div></td>
 </tr>
@@ -612,12 +614,20 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trace to Google DNS server from CH1.FM0</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ping Google DNS server from network interface vir0 on CH1.FM1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_pingtrace</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">destination</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.8.8.8</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vir0</span>
+<span class="w">    </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CH1.FM1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trace to Google DNS server from CH1.FM1</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_pingtrace</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">action</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trace</span>
 <span class="w">    </span><span class="nt">destination</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8.8.8.8</span>
-<span class="w">    </span><span class="nt">fragment_packet</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CH1.FM0</span>
+<span class="w">    </span><span class="nt">fragment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CH1.FM1</span>
 <span class="w">    </span><span class="nt">discover_mtu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
@@ -653,7 +663,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

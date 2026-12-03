@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_userpolicy module – Manage FlashBlade Object Store User Access Policies<a class="headerlink" href="#everpure-flashblade-purefb-userpolicy-module-manage-flashblade-object-store-user-access-policies" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -357,6 +357,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Add or Remove FlashBlade Object Store Access Policies for Account User</p></li>
+<li><p>The user of an account in a realm is addressed with <em>account</em> set to <code class="docutils literal notranslate"><span class="pre">realm::account</span></code>. A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -364,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -387,6 +388,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-account" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the Object Store Account associated with the user</p>
+<p>For an account in a realm use <code class="docutils literal notranslate"><span class="pre">realm::account</span></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -469,6 +471,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the Object Store User</p>
 <p>The user to have the policy request applied to</p>
+<p>A task names one user. An <em>account</em> or <em>name</em> with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -477,7 +480,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Policies to added or deleted from the Object Store User</p>
 <p>Only valid policies can be used</p>
-<p>use <em>list</em> to see available policies</p>
+<p>Use <em>state=show</em> to see available policies</p>
+<p>A policy of an account is named <code class="docutils literal notranslate"><span class="pre">account/policy</span></code>, or <code class="docutils literal notranslate"><span class="pre">realm::account/policy</span></code> for an account in a realm. The built-in <code class="docutils literal notranslate"><span class="pre">pure:policy/...</span></code> policies can be used with the users of every account.</p>
+<p>The user and an account policy must belong to the same account.</p>
+<p>Each entry names one policy. An entry with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused.</p>
+<p>A policy that does not exist fails the task, and so does adding a policy of another account. Both are found before anything is changed.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -503,6 +510,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Define whether the Access Policy should be added or deleted</p>
 <p>Option to list all available policies</p>
+<p>With <em>state=absent</em> a user that the array reports as not existing has no policies to remove. The task reports no change and says so in <code class="docutils literal notranslate"><span class="pre">msg</span></code>, and the entries of <em>policy</em> are not looked up. The array gives that answer for a user, an account and a realm that does not exist.</p>
+<p>The array gives the same answer for a user that the identity of the task is not shown. A realm-scoped administrator is not shown the users of accounts outside of its realm, so for such an administrator <em>state=absent</em> with an <em>account</em> that names no realm reports no change although the user may exist and keeps its policies. With an <em>account</em> in a realm that the identity is not shown the task fails.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -561,6 +570,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add a built-in and an account access policy to user bar of account foo in realm myrealm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_userpolicy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
+<span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myrealm::foo</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pure:policy/object-read</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myrealm::foo/mypolicy</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete user access policies to account user foo/bar</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_userpolicy</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
@@ -590,6 +609,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Returns the list of access policies for a user</p>
 <p>If no user specified returns all available access policies</p>
+<p>For <em>state=present</em> and <em>state=absent</em> this is the list the task leaves the user with, in check mode the list it would leave.</p>
+<p>Empty when <em>state=absent</em> names a user that does not exist.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> always</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">[&quot;pure:policy/object-list&quot;,</span> <span class="pre">&quot;pure:policy/bucket-list&quot;,</span> <span class="pre">&quot;pure:policy/object-read&quot;,</span> <span class="pre">&quot;pure:policy/bucket-delete&quot;,</span> <span class="pre">&quot;pure:policy/full-access&quot;]</span></code></p>
 </div></td>
@@ -626,7 +647,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_s3acc_export module – Manage FlashBlade Object Store Account exports<a class="headerlink" href="#everpure-flashblade-purefb-s3acc-export-module-manage-flashblade-object-store-account-exports" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -358,6 +358,12 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>Create, update or delete a FlashBlade object-store account export.</p></li>
 <li><p>An account export binds an object-store account to a server using an S3 export policy, making the account’s buckets visible for S3 through that server.</p></li>
 <li><p>The account export is uniquely identified by the (<em>account</em>, <em>server</em>) pair.</p></li>
+<li><p><em>account</em>, <em>server</em> and <em>policy</em> each name one object, and only the export of the named account on the named server is changed or removed. With <em>state=present</em> an empty name and a name that holds a comma or an asterisk, which the array reads as a list of names or as a pattern, are refused. Blanks around a name are ignored.</p></li>
+<li><p>A new object store account is created by the array with a default export on its default object store server (normally <code class="docutils literal notranslate"><span class="pre">_array_server</span></code>) bound to the built-in <code class="docutils literal notranslate"><span class="pre">_s3_export_allow_everything</span></code> policy. On that server this module modifies the default export rather than creating a second one, and <em>state=absent</em> removes it.</p></li>
+<li><p>An account in a realm gets a default export only when its realm has a default object store server (<em>default_object_server</em> of <a class="reference internal" href="purefb_realm_module.html#ansible-collections-everpure-flashblade-purefb-realm-module"><span class="std std-ref">everpure.flashblade.purefb_realm</span></a>). Without one the account has no export until one is created.</p></li>
+<li><p>An export is in the realm of its account and of its server, which must be the same realm. For an account in a realm give <em>account</em>, <em>server</em> and <em>policy</em> as <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>.</p></li>
+<li><p>A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p></li>
+<li><p>In check mode the account, the server and the policy that a new export names, and the policy an existing export is re-pointed at, are looked up. The task fails when the array does not find one of them, as a real run does.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -365,7 +371,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -388,6 +394,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-account" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the object store account to export.</p>
+<p>An account in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::account</span></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -483,6 +490,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Name of the S3 export policy used for the export.</p>
 <p>Required when creating a new account export.</p>
 <p>When supplied on update, the export will be re-pointed at the named policy.</p>
+<p>An export in a realm uses a policy of the same realm, <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>, or the built-in <code class="docutils literal notranslate"><span class="pre">_s3_export_allow_everything</span></code>. An export outside of any realm uses a policy that is not in a realm.</p>
+<p>With <em>state=present</em> the module fails, in check mode as well, when the policy is named with a realm, <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>, that is not the realm of the export.</p>
+<p>Whether a policy named without a realm can be used by the export is decided by the array when the export is written. Check mode does not predict that refusal.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -507,6 +517,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-server" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the server the account will be exported on.</p>
+<p>For an account in a realm use a server of the same realm, <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>.</p>
+<p>The module fails for every <em>state</em>, in check mode as well, when <em>account</em> and <em>server</em> are not in the same realm or not both outside of any realm. The array never creates such an export.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -553,6 +565,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Export account acme of realm tenant1 on server fb-01 of that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_s3acc_export</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant1::acme</span>
+<span class="w">    </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant1::fb-01</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant1::acme-export</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Disable an existing account export</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_s3acc_export</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">account</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme</span>
@@ -581,7 +601,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Pure Storage Ansible Team (&#64;sdodsley)</p></li>
+<li><p>Everpure Ansible Team (&#64;sdodsley)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -608,7 +628,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

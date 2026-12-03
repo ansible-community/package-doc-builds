@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="everpure.flashblade.purefb_fs module – Manage filesystemon Everpure FlashBlade`" href="purefb_fs_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_export module – Manage filesystem exports on Everpure FlashBlade`" href="purefb_export_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="everpure.flashblade.purefb_export module – Manage filesystem exports on Everpure FlashBlade" href="purefb_export_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_fleet module – Manage Fusion Fleet<a class="headerlink" href="#everpure-flashblade-purefb-fleet-module-manage-fusion-fleet" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -350,12 +350,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p><a class="reference internal" href="#parameters" id="id3">Parameters</a></p></li>
 <li><p><a class="reference internal" href="#notes" id="id4">Notes</a></p></li>
 <li><p><a class="reference internal" href="#examples" id="id5">Examples</a></p></li>
+<li><p><a class="reference internal" href="#return-values" id="id6">Return Values</a></p></li>
 </ul>
 </nav>
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Create/Modify/Delete Fusion fleet and members</p></li>
+<li><p>Members can be added one at a time with <em>member_url</em> and <em>member_api</em>, or in one batch by management address and administrator credentials with <em>members</em> (REST 2.27, Purity//FB 4.8.3 or later), and removed by name with <em>member_name</em>.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -453,10 +455,95 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-member_name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-member-name"><strong>member_name</strong></p>
+<a class="ansibleOptionLink" href="#parameter-member_name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Names of fleet members to remove with <em>state=absent</em>, as shown in the fleet member list.</p>
+<p>Removal runs from this array alone, so no credentials for the target are needed. A member that is not <code class="docutils literal notranslate"><span class="pre">joined</span></code> is removed with a one-sided disconnect.</p>
+<p>Only valid with <em>state=absent</em>. Mutually exclusive with <em>member_url</em>, <em>members</em> and <em>rename</em>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-member_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-member-password"><strong>member_password</strong></p>
+<a class="ansibleOptionLink" href="#parameter-member_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Default password for every entry in <em>members</em> that does not set its own.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-member_url"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-member-url"><strong>member_url</strong></p>
 <a class="ansibleOptionLink" href="#parameter-member_url" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Management IP address/FQDN of array to add to fleet.</p>
+<p>A fleet key is created only when that array is not yet a member of the fleet, and never in check mode. A new fleet key invalidates the fleet keys created before it.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-member_username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-member-username"><strong>member_username</strong></p>
+<a class="ansibleOptionLink" href="#parameter-member_username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Default administrator username for every entry in <em>members</em> that does not set its own.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members"><strong>members</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=dictionary</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Arrays to add to the fleet in one batch request, by management address and administrator credentials, so no API token is needed on the target.</p>
+<p>Requires FlashBlade REST API 2.27 (Purity//FB 4.8.3) or later on this array. Targets must run FlashArray REST 2.47 or FlashBlade REST 2.25 or later. The array limits the number of targets in one request.</p>
+<p>The join is asynchronous; see <em>wait</em>.</p>
+<p>Only valid with <em>state=present</em>. Mutually exclusive with <em>member_url</em>, <em>member_name</em> and <em>rename</em>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members/ca_certificate"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members-ca-certificate"><strong>ca_certificate</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members/ca_certificate" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of a certificate on this array (see <a class="reference internal" href="purefb_certs_module.html#ansible-collections-everpure-flashblade-purefb-certs-module"><span class="std std-ref">everpure.flashblade.purefb_certs</span></a>) used to verify the certificate presented by the target.</p>
+<p>Mutually exclusive with <em>ca_certificate_group</em>. Ignored when <em>validate_certificates=false</em>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members/ca_certificate_group"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members-ca-certificate-group"><strong>ca_certificate_group</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members/ca_certificate_group" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of a certificate group on this array (see <a class="reference internal" href="purefb_certgrp_module.html#ansible-collections-everpure-flashblade-purefb-certgrp-module"><span class="std std-ref">everpure.flashblade.purefb_certgrp</span></a>) used to verify the certificate presented by the target.</p>
+<p>Mutually exclusive with <em>ca_certificate</em>. Ignored when <em>validate_certificates=false</em>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members/management_address"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members-management-address"><strong>management_address</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members/management_address" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Management IP address or FQDN of the array to add.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members/name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members-name"><strong>name</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members/name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of the array as it appears in the fleet member list.</p>
+<p>When set, a target that is already <code class="docutils literal notranslate"><span class="pre">joined</span></code> or <code class="docutils literal notranslate"><span class="pre">joining</span></code> is skipped, which makes a rerun idempotent. Without it the module cannot tell whether the array is already a member and sends the target to the array again.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members/password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members-password"><strong>password</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members/password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Password for <em>username</em>.</p>
+<p>Defaults to <em>member_password</em>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-members/username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-members-username"><strong>username</strong></p>
+<a class="ansibleOptionLink" href="#parameter-members/username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Administrator username on the target array.</p>
+<p>Defaults to <em>member_username</em>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -507,12 +594,49 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-timeout"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-timeout"><strong>timeout</strong></p>
+<a class="ansibleOptionLink" href="#parameter-timeout" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Seconds to wait for the targets to join when <em>wait</em> is true.</p>
+<p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">300</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Username the issued token should be granted to.</p>
 <p>Must be a valid user on the array. Used with <em>private_key_file</em>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-validate_certificates"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-validate-certificates"><strong>validate_certificates</strong></p>
+<a class="ansibleOptionLink" href="#parameter-validate_certificates" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Validate the certificate presented by each target in <em>members</em> against its <em>ca_certificate</em> or <em>ca_certificate_group</em>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">false</span></code> skips certificate validation and ignores any certificate references; use only for self-signed lab certificates.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
+<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">true</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-wait"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-parameter-wait"><strong>wait</strong></p>
+<a class="ansibleOptionLink" href="#parameter-wait" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Wait until every target in <em>members</em> reports <code class="docutils literal notranslate"><span class="pre">joined</span></code>, polling the fleet member list every five seconds for up to <em>timeout</em> seconds.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">false</span></code> the module returns as soon as the array has accepted the batch request, with each target still <code class="docutils literal notranslate"><span class="pre">joining</span></code>.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
+<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">true</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+</ul>
 </div></td>
 </tr>
 </tbody>
@@ -560,8 +684,96 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add two arrays to fleet foo in one batch by address</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fleet</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">member_username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pureuser</span>
+<span class="w">    </span><span class="nt">member_password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secret</span>
+<span class="w">    </span><span class="nt">members</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">management_address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">array2.example.com</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">array2</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">management_address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.3</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">array3</span>
+<span class="w">        </span><span class="nt">ca_certificate_group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fleet-cas</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Remove members from fleet foo by name</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fleet</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">member_name</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">array2</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">array3</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 </pre></div>
 </div>
+</section>
+<section id="return-values">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Return Values</a><a class="headerlink" href="#return-values" title="Link to this heading"></a></h2>
+<p>Common return values are documented <a class="reference internal" href="../../../reference_appendices/common_return_values.html#common-return-values"><span class="std std-ref">here</span></a>, the following are the fields unique to this module:</p>
+<table class="longtable ansible-option-table docutils align-default" style="width: 100%">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-members"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-return-members"><strong>members</strong></p>
+<a class="ansibleOptionLink" href="#return-members" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Result for each target of a batch join (<em>members</em> with <em>state=present</em>).</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when <em>members</em> is set</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">[{&quot;certificate_details&quot;:</span> <span class="pre">{&quot;issuer&quot;:</span> <span class="pre">&quot;CN=array2&quot;,</span> <span class="pre">&quot;not_after&quot;:</span> <span class="pre">2000000000000,</span> <span class="pre">&quot;not_before&quot;:</span> <span class="pre">1700000000000,</span> <span class="pre">&quot;subject&quot;:</span> <span class="pre">&quot;CN=array2&quot;},</span> <span class="pre">&quot;management_address&quot;:</span> <span class="pre">&quot;array2.example.com&quot;,</span> <span class="pre">&quot;member&quot;:</span> <span class="pre">&quot;array2&quot;,</span> <span class="pre">&quot;status&quot;:</span> <span class="pre">&quot;joined&quot;,</span> <span class="pre">&quot;status_details&quot;:</span> <span class="pre">null}]</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-members/certificate_details"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-return-members-certificate-details"><strong>certificate_details</strong></p>
+<a class="ansibleOptionLink" href="#return-members/certificate_details" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Issuer, subject and validity (not_before and not_after, in milliseconds since the epoch) of the certificate presented by the target, when available.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-members/management_address"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-return-members-management-address"><strong>management_address</strong></p>
+<a class="ansibleOptionLink" href="#return-members/management_address" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Management address given for the target.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-members/member"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-return-members-member"><strong>member</strong></p>
+<a class="ansibleOptionLink" href="#return-members/member" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of the fleet member, when the array could be identified.</p>
+<p>A target the batch response did not name is matched to the single new member in the fleet member list after <em>wait</em>; otherwise null.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-members/status"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-return-members-status"><strong>status</strong></p>
+<a class="ansibleOptionLink" href="#return-members/status" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Join status, <code class="docutils literal notranslate"><span class="pre">joining</span></code>, <code class="docutils literal notranslate"><span class="pre">joined</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>. Null in check mode.</p>
+<p>After <em>wait</em> the status is read from the fleet member list; a target that could not be matched to a member keeps the status of the batch response.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-members/status_details"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fleet-module-return-members-status-details"><strong>status_details</strong></p>
+<a class="ansibleOptionLink" href="#return-members/status_details" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Additional details about the join attempt.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+</div></td>
+</tr>
+</tbody>
+</table>
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -584,7 +796,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_export_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_export module – Manage filesystem exports on Everpure FlashBlade`" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_export_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_export module – Manage filesystem exports on Everpure FlashBlade" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="purefb_fs_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_fs module – Manage filesystemon Everpure FlashBlade`" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -592,7 +804,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

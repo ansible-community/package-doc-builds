@@ -27,7 +27,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="everpure.flashblade.purefb_smtp module – Configure SMTP for Everpure FlashBlade" href="purefb_smtp_module.html" />
+    <link rel="next" title="everpure.flashblade.purefb_sessions module – List FlashBlade management sessions" href="purefb_sessions_module.html" />
     <link rel="prev" title="everpure.flashblade.purefb_saml module – Manage FlashBlade SAML2 service and identity providers" href="purefb_saml_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_server module – Manage FlashBlade servers<a class="headerlink" href="#everpure-flashblade-purefb-server-module-manage-flashblade-servers" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -356,6 +356,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Add, update or delete FlashBlade servers</p></li>
+<li><p>Deleting a server also deletes the NFS directory service created with it. A local directory service attached to the server, including one created through <em>create_local_directory_service</em>, outlives the server and is removed with <a class="reference internal" href="purefb_local_ds_module.html#ansible-collections-everpure-flashblade-purefb-local-ds-module"><span class="std std-ref">everpure.flashblade.purefb_local_ds</span></a>.</p></li>
+<li><p>A server is not deleted while an object store virtual host is attached to it. A virtual host must stay attached to at least one object store server (Everpure support guidance for Purity//FB), so the delete is refused, in check mode as well, and the virtual hosts are named. Where the server is the only one attached to a virtual host, attach another server to that virtual host or delete the virtual host first. Then detach the server from every virtual host with <a class="reference internal" href="purefb_virtualhost_module.html#ansible-collections-everpure-flashblade-purefb-virtualhost-module"><span class="std std-ref">everpure.flashblade.purefb_virtualhost</span></a> and delete it. The delete is also refused when the virtual hosts, or the servers attached to them, cannot be read. Applies from Purity//FB 4.6.3 (REST 2.20), where virtual hosts have attached servers.</p></li>
+<li><p>A server is created in a realm by naming it <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>. Its NFS directory service and its local directory service are in the same realm, and it needs <em>dns</em> when it is created.</p></li>
+<li><p>An administrator whose access is limited to a realm must use the realm-qualified name. A name without a realm is not placed in, or resolved to, the realm of the administrator.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +367,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -398,13 +402,29 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
-<div class="ansibleOptionAnchor" id="parameter-directory_service"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-directory-service"><strong>directory_service</strong></p>
-<a class="ansibleOptionLink" href="#parameter-directory_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<div class="ansibleOptionAnchor" id="parameter-create_local_directory_service"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-create-local-directory-service"><strong>create_local_directory_service</strong></p>
+<a class="ansibleOptionLink" href="#parameter-create_local_directory_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The directory service configuration to be used for this server</p>
+<td><div class="ansible-option-cell"><p>Name of a local directory service for the array to create and associate with this server.</p>
+<p>For a server in a realm the name carries the realm of the server, <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>, written in the same case as in <em>name</em>.</p>
+<p>Only applies when the server is created. On an existing server the module checks that this is the local directory service attached and fails otherwise, since the array cannot create and attach one after the fact. Create it with <a class="reference internal" href="purefb_local_ds_module.html#ansible-collections-everpure-flashblade-purefb-local-ds-module"><span class="std std-ref">everpure.flashblade.purefb_local_ds</span></a> and attach it with <em>local_directory_service</em> instead.</p>
+<p>The local directory service created this way is not deleted with the server. Remove it with <a class="reference internal" href="purefb_local_ds_module.html#ansible-collections-everpure-flashblade-purefb-local-ds-module"><span class="std std-ref">everpure.flashblade.purefb_local_ds</span></a> after the server is gone.</p>
+<p>Mutually exclusive with <em>local_directory_service</em>.</p>
+<p>An empty string (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>) is treated the same as omitting the parameter.</p>
+<p>Only valid with REST 2.24 or higher</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-directory_service"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-directory-service"><strong>directory_service</strong></p>
+<a class="ansibleOptionLink" href="#parameter-directory_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>The directory services of the server, to compare with what the array reports.</p>
+<p>A server is created with one NFS directory service, named after the server with the suffix <code class="docutils literal notranslate"><span class="pre">_nfs</span></code>, and the directory services of a server cannot be changed through it. Nothing is sent for this option. The module fails, in check mode as well, when the names given are not the directory services of the server, or of the server about to be created.</p>
+<p>Names are compared without regard to case. For a server in a realm a name without a realm is looked for in the realm of the server.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-disable_warnings"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-disable-warnings"><strong>disable_warnings</strong></p>
 <a class="ansibleOptionLink" href="#parameter-disable_warnings" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.18.0</em></p>
@@ -417,21 +437,23 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-dns"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-dns"><strong>dns</strong></p>
 <a class="ansibleOptionLink" href="#parameter-dns" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The DNS configuration to be used for this server</p>
+<p>A server in a realm needs a DNS configuration when it is created. It uses a DNS configuration of its own realm, named <code class="docutils literal notranslate"><span class="pre">realm::dns</span></code>, or an array-level DNS configuration that is shared with the realm through <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>.</p>
+<p>A name without a realm always means the array-level DNS configuration, also where the realm of the server has one of the same name. Write the realm of a DNS configuration in the same case as in <em>name</em>; the array does not accept it in another case.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-fb_url"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-fb-url"><strong>fb_url</strong></p>
 <a class="ansibleOptionLink" href="#parameter-fb_url" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>FlashBlade management IP address or Hostname.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-id_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-id-token"><strong>id_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-id_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -441,7 +463,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires a matching API Client to be registered on the array (see <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>).</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-issuer"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-issuer"><strong>issuer</strong></p>
 <a class="ansibleOptionLink" href="#parameter-issuer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -450,7 +472,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-key_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-key-id"><strong>key_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-key_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -459,23 +481,27 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-local_directory_service"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-local-directory-service"><strong>local_directory_service</strong></p>
 <a class="ansibleOptionLink" href="#parameter-local_directory_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The local directory service configuration to be used for this server</p>
+<td><div class="ansible-option-cell"><p>Name of an existing local directory service to associate with this server</p>
+<p>A server in a realm takes a local directory service of its own realm, named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. Write the realm in the same case as in <em>name</em>; the array does not accept it in another case.</p>
 <p>Set to an empty string (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>) to clear a previously assigned local directory service. This only applies on update; on create an empty string is treated the same as omitting the parameter.</p>
+<p>Mutually exclusive with <em>create_local_directory_service</em>.</p>
 <p>Only valid with REST 2.24 or higher</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the server</p>
+<p>A server in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>.</p>
+<p>This is the name of one server. A name with a comma, which the array reads as a list of names, is refused.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -484,7 +510,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-private-key-password"><strong>private_key_password</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -492,11 +518,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Password protecting <em>private_key_file</em>, if encrypted.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Define whether the Object Store Virtual Host should be added or deleted</p>
+<td><div class="ansible-option-cell"><p>Define whether the server should be added or deleted</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -504,7 +530,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-server-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -521,6 +547,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
+<li><p>Check mode reports the request the module would send. Whether the array accepts a DNS configuration or a local directory service for the server, or creates a server in a realm without <em>dns</em>, is only known when the request is sent. Where the array refuses a reference that is named outside the realm of the server, the module adds to its message what a server in that realm can use.</p></li>
 <li><p>You must set <code class="docutils literal notranslate"><span class="pre">PUREFB_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">PUREFB_API</span></code> environment variables if <em>fb_url</em> and <em>api_token</em> arguments are not passed to the module directly</p></li>
 <li><p>Token-based authentication (<em>id_token</em>, or <em>private_key_file</em> with <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>) may be used as an alternative to <em>api_token</em>, and requires a matching API Client registered on the array via <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a></p></li>
 </ul>
@@ -532,6 +559,29 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_server</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myserver</span>
 <span class="w">    </span><span class="nt">dns</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mydns</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add server and create its own local directory service</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_server</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myserver</span>
+<span class="w">    </span><span class="nt">create_local_directory_service</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myserver_local</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add server in realm myrealm with a DNS configuration of that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_server</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myrealm::myserver</span>
+<span class="w">    </span><span class="nt">dns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myrealm::mydns</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Detach the server from a virtual host that keeps another server</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme-s3</span>
+<span class="w">    </span><span class="nt">servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">otherserver</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
@@ -573,14 +623,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="purefb_saml_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_saml module – Manage FlashBlade SAML2 service and identity providers" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="purefb_smtp_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_smtp module – Configure SMTP for Everpure FlashBlade" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="purefb_sessions_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_sessions module – List FlashBlade management sessions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

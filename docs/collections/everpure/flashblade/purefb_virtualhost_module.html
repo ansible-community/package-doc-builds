@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_virtualhost module – Manage FlashBlade Object Store Virtual Hosts<a class="headerlink" href="#everpure-flashblade-purefb-virtualhost-module-manage-flashblade-object-store-virtual-hosts" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -355,7 +355,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Add or delete FlashBlade Object Store Virtual Hosts</p></li>
+<li><p>Add, modify or delete FlashBlade Object Store Virtual Hosts</p></li>
+<li><p>The built-in <em>s3.amazonaws.com</em> virtual host cannot be deleted or modified by this module.</p></li>
+<li><p>From Purity//FB 4.6.3 (REST 2.20) a virtual host is attached to object store servers. Following Everpure support guidance for Purity//FB a virtual host must stay attached to at least one object store server, so this module never creates a virtual host without an attached server and never detaches the last server from one. Use <em>state=absent</em> to remove a virtual host.</p></li>
+<li><p>A virtual host in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::host</span></code>. Its servers are given in the same form and belong to the same realm. A new name is given in the same form, or as a bare name, which is taken as a name in the realm of the virtual host. A realm-scoped administrator must use the realm-qualified form for <em>name</em> and <em>servers</em> as well. A bare name is not placed in, or resolved to, the realm of the administrator.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -428,6 +431,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-hostname"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-hostname"><strong>hostname</strong></p>
+<a class="ansibleOptionLink" href="#parameter-hostname" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Hostname by which the array can be addressed for virtual hosted-style S3 requests.</p>
+<p>Cannot exceed 255 characters, cannot be an IP address, and cannot be a superset or subset of an existing hostname with the same root.</p>
+<p>When omitted on creation of an array-scoped virtual host the array sets the hostname to <em>name</em>. The array requires a hostname for realm-scoped virtual hosts, so a realm-scoped virtual host is not created without one.</p>
+<p>Requires Purity//FB 4.6.3 or higher (REST 2.20).</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-id_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-id-token"><strong>id_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-id_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -437,7 +451,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires a matching API Client to be registered on the array (see <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>).</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-issuer"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-issuer"><strong>issuer</strong></p>
 <a class="ansibleOptionLink" href="#parameter-issuer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -446,7 +460,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-key_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-key-id"><strong>key_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-key_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -455,15 +469,18 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the Object Store Virtual Host</p>
-<p>A hostname or domain by which the array can be addressed for virtual hosted-style S3 requests.</p>
+<p>Before REST 2.20 the name is also the hostname or domain by which the array can be addressed for virtual hosted-style S3 requests.</p>
+<p>A realm-scoped virtual host is named <code class="docutils literal notranslate"><span class="pre">realm::host</span></code>. Such a name cannot contain dots and the array requires <em>hostname</em> for it.</p>
+<p>Names are not case sensitive. <em>name</em> is never completed with a realm.</p>
+<p>This is the name of one virtual host. A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused, for <em>rename</em> as well.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -472,7 +489,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-private-key-password"><strong>private_key_password</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -480,7 +497,35 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Password protecting <em>private_key_file</em>, if encrypted.</p>
 </div></td>
 </tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-rename"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-rename"><strong>rename</strong></p>
+<a class="ansibleOptionLink" href="#parameter-rename" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>New name for the Object Store Virtual Host.</p>
+<p>A rename cannot move a virtual host into or out of a realm. The new name of a realm-scoped virtual host is given as <code class="docutils literal notranslate"><span class="pre">realm::newname</span></code> with the realm of <em>name</em>, or as a bare name, which is taken as a name in that realm. The new name of an array-scoped virtual host is given without a realm. A new name in another realm, or a realm on the new name of an array-scoped virtual host, is refused before anything is changed.</p>
+<p>Names are not case sensitive, so a new name that differs from <em>name</em> only in letter case is not a rename. The array refuses a new name that contains dots.</p>
+<p>When no virtual host called <em>name</em> exists but one called <em>rename</em> does, the rename is treated as already done and the host is managed under its new name, so a rename task can be re-run.</p>
+<p>When both exist the task fails before anything is changed.</p>
+<p>Requires Purity//FB 4.6.3 or higher (REST 2.20).</p>
+</div></td>
+</tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-servers"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-servers"><strong>servers</strong></p>
+<a class="ansibleOptionLink" href="#parameter-servers" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Exact list of object store servers allowed to use this virtual host.</p>
+<p>Servers are attached and detached so that the attached set matches this list. New servers are attached before any other is detached.</p>
+<p>Server names are not case sensitive.</p>
+<p>A realm-scoped virtual host can only be attached to servers of its own realm, named <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>, and an array-scoped virtual host only to servers outside of any realm. Any other server is refused before anything is changed.</p>
+<p>A virtual host must stay attached to at least one object store server, so an empty list is refused. List the servers that should stay attached, or use <em>state=absent</em> to remove the virtual host.</p>
+<p>When omitted on creation the module attaches the default object store server. That is <code class="docutils literal notranslate"><span class="pre">_array_server</span></code> for an array-scoped virtual host and the default object store server of the realm for a realm-scoped one (see <em>default_object_server</em> of <a class="reference internal" href="purefb_realm_module.html#ansible-collections-everpure-flashblade-purefb-realm-module"><span class="std std-ref">everpure.flashblade.purefb_realm</span></a>). The virtual host is not created when there is no default object store server.</p>
+<p>When omitted for an existing virtual host the attached servers are left unchanged. An existing virtual host that has no attached server is not modified until <em>servers</em> names a server to attach.</p>
+<p>Requires Purity//FB 4.6.3 or higher (REST 2.20). Earlier versions have no attached servers and are not affected.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -492,7 +537,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-virtualhost-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -516,9 +561,55 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </section>
 <section id="examples">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">Examples</a><a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
-<div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add Object Store Virtual Host</span>
+<div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add Object Store Virtual Host attached to the default object store server</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"s3.acme.com"</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add Object Store Virtual Host with a hostname and explicit servers</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"acme-s3"</span>
+<span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="s">"s3.acme.com"</span>
+<span class="w">    </span><span class="nt">servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant_a</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant_b</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Add realm-scoped Object Store Virtual Host attached to a server of the realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"tenant1::acme-s3"</span>
+<span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="s">"s3.tenant1.acme.com"</span>
+<span class="w">    </span><span class="nt">servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"tenant1::s3srv"</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="c1"># A virtual host must stay attached to at least one object store server, so</span>
+<span class="c1"># an empty servers list is refused. List the servers that should stay</span>
+<span class="c1"># attached, or delete the virtual host.</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Leave only tenant_a attached to an Object Store Virtual Host</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"acme-s3"</span>
+<span class="w">    </span><span class="nt">servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant_a</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Rename Object Store Virtual Host</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"acme-s3"</span>
+<span class="w">    </span><span class="nt">rename</span><span class="p">:</span><span class="w"> </span><span class="s">"acme-object"</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="c1"># A bare new name is a name in the realm of the virtual host, so this is</span>
+<span class="c1"># the same request as rename "tenant1::acme-object".</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Rename realm-scoped Object Store Virtual Host within its realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_virtualhost</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"tenant1::acme-s3"</span>
+<span class="w">    </span><span class="nt">rename</span><span class="p">:</span><span class="w"> </span><span class="s">"acme-object"</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
@@ -560,7 +651,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

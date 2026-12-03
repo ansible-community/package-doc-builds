@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="everpure.flashblade.purefb_certgrp module – Manage FlashBlade Certifcate Groups" href="purefb_certgrp_module.html" />
-    <link rel="prev" title="everpure.flashblade.purefb_bucket_access module – Manage FlashBlade bucket access policies" href="purefb_bucket_access_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="everpure.flashblade.purefb_bucket_lifecycle module – Manage FlashBlade bucket lifecycle policy rules" href="purefb_bucket_lifecycle_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_bucket_replica module – Manage bucket replica links between Everpure FlashBlades<a class="headerlink" href="#everpure-flashblade-purefb-bucket-replica-module-manage-bucket-replica-links-between-everpure-flashblades" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -356,6 +356,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>This module manages bucket replica links between Everpure FlashBlades.</p></li>
+<li><p>An unhealthy link, for example while its target is unreachable, can be paused or deleted, and re-applying its current settings is a no-op. Resuming it, or changing its credential, is refused until the link is healthy again.</p></li>
+<li><p>The array itself refuses to pause a link whose set-up has not completed, for example when the target bucket has no versioning enabled; the failure message then includes the link’s status details.</p></li>
+<li><p>A replica link belongs to the realm of its local bucket. For a bucket in a realm give <em>name</em> as <code class="docutils literal notranslate"><span class="pre">realm::bucket</span></code> and <em>credential</em> as <code class="docutils literal notranslate"><span class="pre">realm::credential</span></code>, and use an S3 target that is shared with the realm as <em>target</em>.</p></li>
+<li><p>A realm-scoped administrator must use the realm-qualified names; a bare name is not placed in, or resolved to, the administrator’s realm.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +367,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -394,9 +398,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.14.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Objects replicated to this bucket via a replica link from another array will also be replicated by this link to the remote bucket</p>
+<p>This is set when the replica link is created and cannot be changed afterwards. A link created without it does not cascade.</p>
+<p>On an existing link a different value is reported with a warning and the link is left unchanged.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
-<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
 </ul>
 </div></td>
@@ -424,7 +430,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-credential"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-bucket-replica-module-parameter-credential"><strong>credential</strong></p>
 <a class="ansibleOptionLink" href="#parameter-credential" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Name of remote credential name to use.</p>
+<td><div class="ansible-option-cell"><p>Name of remote credential name to use, without the name of its target.</p>
+<p>For a bucket in a realm use a remote credential of the same realm, named <code class="docutils literal notranslate"><span class="pre">realm::credential</span></code>.</p>
+<p>The task fails, and nothing is changed, when <em>name</em> and <em>credential</em> are not in the same realm.</p>
+<p>The name is not case sensitive.</p>
+<p>A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -480,6 +490,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Local Bucket Name.</p>
+<p>A bucket in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::bucket</span></code>. Its replica link belongs to the same realm.</p>
+<p>A task manages the replica link of one bucket. A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -487,6 +499,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-paused" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>State of the bucket replica link</p>
+<p>Pausing is allowed while the link is unhealthy.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -528,6 +541,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-target" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Remote array or target name to create replica on.</p>
+<p>The name of a target never carries a realm prefix. For a bucket in a realm use an S3 target that has been shared with the realm, see <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -535,7 +549,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-target_bucket" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of target bucket name</p>
-<p>If not supplied, will default to <em>name</em>.</p>
+<p>If not supplied, will default to <em>name</em>. For a bucket in a realm that replicates to an S3 target the array stores this default without the realm prefix.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -572,7 +586,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pause exisitng bucket replica link</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create new bucket replica for bucket foo of realm realm1 to S3 target s3target</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_bucket_replica</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::foo</span>
+<span class="w">    </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3target</span>
+<span class="w">    </span><span class="nt">target_bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
+<span class="w">    </span><span class="nt">credential</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::cred_1</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pause existing bucket replica link</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_bucket_replica</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
 <span class="w">    </span><span class="nt">paused</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -609,7 +633,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="purefb_bucket_access_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_bucket_access module – Manage FlashBlade bucket access policies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="purefb_bucket_lifecycle_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_bucket_lifecycle module – Manage FlashBlade bucket lifecycle policy rules" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="purefb_certgrp_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_certgrp module – Manage FlashBlade Certifcate Groups" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -617,7 +641,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

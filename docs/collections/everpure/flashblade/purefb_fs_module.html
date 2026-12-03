@@ -27,7 +27,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="everpure.flashblade.purefb_fs_replica module – Manage filesystem replica links between Everpure FlashBlades" href="purefb_fs_replica_module.html" />
+    <link rel="next" title="everpure.flashblade.purefb_fs_junction module – Manage FlashBlade file system junctions" href="purefb_fs_junction_module.html" />
     <link rel="prev" title="everpure.flashblade.purefb_fleet module – Manage Fusion Fleet" href="purefb_fleet_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_fs module – Manage filesystemon Everpure FlashBlade`<a class="headerlink" href="#everpure-flashblade-purefb-fs-module-manage-filesystemon-everpure-flashblade" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -363,7 +363,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -382,6 +382,22 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </thead>
 <tbody>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-abort_quiesce"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-abort-quiesce"><strong>abort_quiesce</strong></p>
+<a class="ansibleOptionLink" href="#parameter-abort_quiesce" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Cancel a planned failover, used together with <em>promote</em> set to <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
+<p>On the source, a <code class="docutils literal notranslate"><span class="pre">demoting</span></code> filesystem returns to <code class="docutils literal notranslate"><span class="pre">promoted</span></code>. On the target, whose replica link is <code class="docutils literal notranslate"><span class="pre">quiescing</span></code>, the target is promoted and the source rolls back to <code class="docutils literal notranslate"><span class="pre">promoted</span></code>. Any in-progress data transfer is cancelled.</p>
+<p>Nothing is sent, and no change is reported, when no planned failover is in progress. A regular promotion is never sent with this option.</p>
+<p>Requires Purity//FB 4.8.4+ (REST API 2.28+).</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-access_control"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-access-control"><strong>access_control</strong></p>
 <a class="ansibleOptionLink" href="#parameter-access_control" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -396,19 +412,20 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-api_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-api-token"><strong>api_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-api_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>FlashBlade API token for admin privileged user.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-cancel_in_progress"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-cancel-in-progress"><strong>cancel_in_progress</strong></p>
 <a class="ansibleOptionLink" href="#parameter-cancel_in_progress" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.22.0</em></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Whether to cancel any existing storage class transitons that are in progress if the file system is requested to changed to another storage class</p>
+<td><div class="ansible-option-cell"><p>Whether to cancel any existing storage class transitions that are in progress if the file system is requested to change to another storage class.</p>
+<p>Only takes effect together with a <em>storage_class</em> that differs from the file system’s current storage class.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -416,7 +433,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-client-id"><strong>client_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -425,7 +442,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_policy"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-client-policy"><strong>client_policy</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
@@ -434,9 +451,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Only valid with REST 2.10 or higher</p>
 <p>Remove policy with empty string</p>
 <p>Deprecated. This writes the legacy <code class="docutils literal notranslate"><span class="pre">smb.client_policy</span></code> field on the filesystem, which Purity//FB marks as deprecated. Use the <a class="reference internal" href="purefb_export_module.html#ansible-collections-everpure-flashblade-purefb-export-module"><span class="std std-ref">everpure.flashblade.purefb_export</span></a> module’s <code class="docutils literal notranslate"><span class="pre">client_policy</span></code> option to attach SMB client policies via the dedicated File System Exports endpoints. This parameter will be removed in 2.0.0.</p>
+<p>The array does not accept this field on a filesystem in a realm. The module fails before anything is changed when it is set for one.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-context"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-context"><strong>context</strong></p>
 <a class="ansibleOptionLink" href="#parameter-context" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.22.0</em></p>
@@ -446,7 +464,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-continuous_availability"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-continuous-availability"><strong>continuous_availability</strong></p>
 <a class="ansibleOptionLink" href="#parameter-continuous_availability" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.15.0</em></p>
@@ -459,7 +477,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-delete_link"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-delete-link"><strong>delete_link</strong></p>
 <a class="ansibleOptionLink" href="#parameter-delete_link" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -471,7 +489,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-disable_warnings"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-disable-warnings"><strong>disable_warnings</strong></p>
 <a class="ansibleOptionLink" href="#parameter-disable_warnings" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.18.0</em></p>
@@ -484,11 +502,12 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-discard_snaps"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-discard-snaps"><strong>discard_snaps</strong></p>
 <a class="ansibleOptionLink" href="#parameter-discard_snaps" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Allow a filesystem to be demoted.</p>
+<td><div class="ansible-option-cell"><p>Allow a filesystem to be demoted. The data written since the latest snapshot of the filesystem is discarded.</p>
+<p>Also required to skip a planned failover, that is <em>quiesce</em> set to <code class="docutils literal notranslate"><span class="pre">false</span></code> on a <code class="docutils literal notranslate"><span class="pre">demoting</span></code> filesystem.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -496,7 +515,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-eradicate"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-eradicate"><strong>eradicate</strong></p>
 <a class="ansibleOptionLink" href="#parameter-eradicate" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -508,6 +527,23 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-eradication_mode"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-eradication-mode"><strong>eradication_mode</strong></p>
+<a class="ansibleOptionLink" href="#parameter-eradication_mode" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Eradication mode of the filesystem.</p>
+<p><code class="docutils literal notranslate"><span class="pre">permission-based</span></code> allows a destroyed filesystem to be eradicated based on user permissions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">retention-based</span></code> prevents eradication while any file in the filesystem is locked or retained. The array requires it for a WORM filesystem and refuses it without <em>worm_policy</em>.</p>
+<p>Can only be set at creation time and cannot be changed afterwards. The module fails if an existing filesystem has a different mode. When not set the array default (<code class="docutils literal notranslate"><span class="pre">permission-based</span></code>) applies, except that a filesystem created with <em>worm_policy</em> uses <code class="docutils literal notranslate"><span class="pre">retention-based</span></code>.</p>
+<p>Requires Purity//FB REST API 2.15 or later.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;permission-based&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;retention-based&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-export_policy"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-export-policy"><strong>export_policy</strong></p>
 <a class="ansibleOptionLink" href="#parameter-export_policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
@@ -515,6 +551,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of NFS export policy to assign to filesystem.</p>
 <p>Deprecated. This writes the legacy <code class="docutils literal notranslate"><span class="pre">nfs.export_policy</span></code> field on the filesystem, which Purity//FB marks as deprecated. Use the <a class="reference internal" href="purefb_export_module.html#ansible-collections-everpure-flashblade-purefb-export-module"><span class="std std-ref">everpure.flashblade.purefb_export</span></a> module’s <code class="docutils literal notranslate"><span class="pre">export_policy</span></code> option to attach NFS export policies via the dedicated File System Exports endpoints. This parameter will be removed in 2.0.0.</p>
+<p>The array does not accept this field on a filesystem in a realm. The module fails before anything is changed when it is set for one.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -630,6 +667,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Filesystem Name.</p>
+<p>A filesystem in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. Give that name, or give the short name together with <em>realm</em>.</p>
+<p>Without <em>realm</em> the name is sent to the array as it is given. The module never adds a realm to it.</p>
+<p>A realm-scoped administrator must use the realm-qualified name, or the short name together with <em>realm</em>. A bare name is not placed in, or resolved to, the administrator’s realm.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -670,6 +710,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Filesystem policy to assign to or remove from a filesystem.</p>
+<p>The name of one policy. A name that holds a comma or <code class="docutils literal notranslate"><span class="pre">*</span></code> fails the task before anything is read or changed, as the array reads a comma as a separator of names and <code class="docutils literal notranslate"><span class="pre">*</span></code> as a pattern. Use one task for each policy.</p>
+<p>A WORM data policy cannot be attached this way, use <em>worm_policy</em> when creating the filesystem.</p>
+<p>A filesystem in a realm only takes policies of the same realm, and a filesystem outside of any realm only array-level policies. Give the policy of a realm by its full name <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>; <em>realm</em> does not qualify this name. A policy to attach that does not exist, or is in another realm, fails the task before anything is changed.</p>
+<p>A destroyed filesystem is recovered before the policy is attached or detached, as the array does not change the policies of a destroyed filesystem.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -706,7 +750,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-promote" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Promote/demote a filesystem.</p>
-<p>Can only demote the file-system if it is in a replica-link relationship.</p>
+<p>Demoting restores the filesystem from its latest snapshot, so <code class="docutils literal notranslate"><span class="pre">false</span></code> on a promoted filesystem requires <em>discard_snaps</em>, unless <em>quiesce</em> starts a planned failover. Without it the module fails before anything is changed.</p>
+<p>The array decides whether a filesystem can be demoted. It refuses, for example, while the latest snapshot of the filesystem is not a replication snapshot.</p>
+<p>A filesystem that is <code class="docutils literal notranslate"><span class="pre">demoting</span></code> in a planned failover cannot be promoted directly; use <em>abort_quiesce</em> to cancel the failover.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
@@ -715,18 +761,40 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-quiesce"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-quiesce"><strong>quiesce</strong></p>
+<a class="ansibleOptionLink" href="#parameter-quiesce" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Planned failover control, used together with <em>promote</em> set to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">true</span></code>, a promoted filesystem starts a planned failover. It moves to <code class="docutils literal notranslate"><span class="pre">demoting</span></code> while the data not yet replicated is sent to the target and becomes <code class="docutils literal notranslate"><span class="pre">demoted</span></code> once replication completes. The module returns as soon as the array accepts the request; follow the promotion status with <a class="reference internal" href="purefb_info_module.html#ansible-collections-everpure-flashblade-purefb-info-module"><span class="std std-ref">everpure.flashblade.purefb_info</span></a>.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">false</span></code>, a <code class="docutils literal notranslate"><span class="pre">demoting</span></code> filesystem skips the remaining replication and is demoted immediately. Data not yet replicated is lost, so <em>discard_snaps</em> must also be <code class="docutils literal notranslate"><span class="pre">true</span></code>. On a promoted filesystem <code class="docutils literal notranslate"><span class="pre">false</span></code> is the same as omitting <em>quiesce</em>.</p>
+<p>When omitted, <em>promote</em> set to <code class="docutils literal notranslate"><span class="pre">false</span></code> requests a regular demotion without a planned failover, as in earlier releases.</p>
+<p>Requires Purity//FB 4.8.4+ (REST API 2.28+) on both the source and the target FlashBlade, and a replica link that does not fan out. The array refuses a planned failover while a replication transfer is in progress, and refuses to destroy the filesystem or delete its replica link while it is <code class="docutils literal notranslate"><span class="pre">demoting</span></code>.</p>
+<p>The array takes a snapshot named <code class="docutils literal notranslate"><span class="pre">&lt;filesystem&gt;.quiesce.&lt;timestamp&gt;</span></code> on the source. It keeps the longest retention of the snapshot policies on the replica link, or has to be removed manually when the link has none.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-realm"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-realm"><strong>realm</strong></p>
 <a class="ansibleOptionLink" href="#parameter-realm" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.25.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the realm to associate the filesystem with.</p>
 <p>Requires Purity//FB 4.6.1+ (REST API 2.19+).</p>
-<p>Can only be set at filesystem creation time.</p>
+<p>The realm of a filesystem can only be set when the filesystem is created.</p>
 <p>To move a filesystem to a different realm, the filesystem must be destroyed and recreated.</p>
-<p>If the realm has a QoS policy, the filesystem will inherit it unless overridden.</p>
+<p>If the realm has a QoS policy, the filesystem inherits it.</p>
+<p>A filesystem in a realm is created without default exports; export it with <a class="reference internal" href="purefb_export_module.html#ansible-collections-everpure-flashblade-purefb-export-module"><span class="std std-ref">everpure.flashblade.purefb_export</span></a>. <em>nfs_rules</em> is ignored for it and <em>export_policy</em>, <em>share_policy</em> and <em>client_policy</em> are refused.</p>
+<p>The realm must exist and must not be destroyed when the filesystem is created.</p>
+<p>With <em>realm</em> set, a short <em>name</em> always means the filesystem <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>, for every <em>state</em>. A filesystem with the same short name outside the realm is never read or changed.</p>
+<p><em>name</em> may already be realm-qualified. The realm in <em>name</em> must then be the same as <em>realm</em>, ignoring case, otherwise the module fails before anything is sent to the array.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-safeguard_acls"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-safeguard-acls"><strong>safeguard_acls</strong></p>
 <a class="ansibleOptionLink" href="#parameter-safeguard_acls" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -741,7 +809,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-share_policy"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-share-policy"><strong>share_policy</strong></p>
 <a class="ansibleOptionLink" href="#parameter-share_policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.12.0</em></p>
@@ -750,9 +818,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Only valid with REST 2.10 or higher</p>
 <p>Remove policy with empty string</p>
 <p>Deprecated. This writes the legacy <code class="docutils literal notranslate"><span class="pre">smb.share_policy</span></code> field on the filesystem, which Purity//FB marks as deprecated. Use the <a class="reference internal" href="purefb_export_module.html#ansible-collections-everpure-flashblade-purefb-export-module"><span class="std std-ref">everpure.flashblade.purefb_export</span></a> module’s <code class="docutils literal notranslate"><span class="pre">share_policy</span></code> option to attach SMB share policies via the dedicated File System Exports endpoints. This parameter will be removed in 2.0.0.</p>
+<p>The array does not accept this field on a filesystem in a realm. The module fails before anything is changed when it is set for one.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-size"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-size"><strong>size</strong></p>
 <a class="ansibleOptionLink" href="#parameter-size" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -760,7 +829,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>If size is not set at filesystem creation time the filesystem size becomes unlimited.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-smb"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-smb"><strong>smb</strong></p>
 <a class="ansibleOptionLink" href="#parameter-smb" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -773,7 +842,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-smb_aclmode"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-smb-aclmode"><strong>smb_aclmode</strong></p>
 <a class="ansibleOptionLink" href="#parameter-smb_aclmode" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -786,7 +855,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-snapshot"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-snapshot"><strong>snapshot</strong></p>
 <a class="ansibleOptionLink" href="#parameter-snapshot" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -799,7 +868,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -811,28 +880,43 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-storage_class"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-storage-class"><strong>storage_class</strong></p>
 <a class="ansibleOptionLink" href="#parameter-storage_class" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.22.0</em></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Name of storage class in Fusion fleet file system is associated with</p>
+<td><div class="ansible-option-cell"><p>Name of the storage class the file system is associated with.</p>
+<p>Only FlashBlade platforms with storage classes accept this option. Elsewhere the array rejects the change and the module fails with the array error. Check mode reports a pending change on such platforms because the array only rejects the request when it is sent.</p>
+<p>When omitted, or when the file system already has the requested storage class, no storage class change is sent.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-user_quota"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-user-quota"><strong>user_quota</strong></p>
 <a class="ansibleOptionLink" href="#parameter-user_quota" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Default quota in M, G, T or P units for a user under this file system.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Username the issued token should be granted to.</p>
 <p>Must be a valid user on the array. Used with <em>private_key_file</em>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-worm_policy"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-fs-module-parameter-worm-policy"><strong>worm_policy</strong></p>
+<a class="ansibleOptionLink" href="#parameter-worm_policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of the WORM data policy to attach when the filesystem is created. Snapshot and other filesystem policies are attached with <em>policy</em>.</p>
+<p>The name of one policy. A name that holds a comma or <code class="docutils literal notranslate"><span class="pre">*</span></code> fails the task before anything is read or changed.</p>
+<p>A WORM data policy can only be attached at creation time and cannot be changed or removed afterwards. The module fails if an existing filesystem has a different WORM data policy, or none.</p>
+<p>The array only creates a WORM filesystem in <code class="docutils literal notranslate"><span class="pre">retention-based</span></code> eradication mode, so <em>eradication_mode</em> defaults to that value when this option is set.</p>
+<p>A filesystem in a realm only takes a WORM data policy of the same realm, given by its full name <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>; <em>realm</em> does not qualify this name.</p>
+<p>Requires Purity//FB REST API 2.15 or later.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -870,6 +954,16 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a WORM-protected filesystem using WORM data policy worm1</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">compliance-fs</span>
+<span class="w">    </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1T</span>
+<span class="w">    </span><span class="nt">worm_policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worm1</span>
+<span class="w">    </span><span class="nt">eradication_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">retention-based</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create new filesystem in realm</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod-fs</span>
@@ -888,8 +982,26 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
-<span class="w">  </span><span class="c1"># Note: Use full realm::filesystem name for modifications</span>
+<span class="w">  </span><span class="c1"># The short name with realm: production-realm addresses the same filesystem</span>
 <span class="w">  </span><span class="c1"># Realm association cannot be changed after creation</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Attach snapshot policy daily of realm production-realm to a filesystem in that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production-realm::prod-fs</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production-realm::daily</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+<span class="w">  </span><span class="c1"># A policy is always given by its full name, realm does not qualify it</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete filesystem prod-fs in realm production-realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prod-fs</span>
+<span class="w">    </span><span class="nt">realm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production-realm</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+<span class="w">  </span><span class="c1"># A filesystem named prod-fs outside the realm is not touched</span>
 
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete filesystem named foo</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
@@ -905,7 +1017,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">the iss that ven thou hth ansible Eradicate filesystem named foo</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Eradicate filesystem named foo</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
@@ -924,6 +1036,32 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
 <span class="w">    </span><span class="nt">promote</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">discard_snaps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Start a planned failover of filesystem foo (quiesce, then demote)</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">promote</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">quiesce</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Skip the remaining replication and demote filesystem foo now</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">promote</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">quiesce</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">discard_snaps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Abort the planned failover of filesystem foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_fs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">promote</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">abort_quiesce</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
@@ -1005,14 +1143,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="purefb_fleet_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_fleet module – Manage Fusion Fleet" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="purefb_fs_replica_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_fs_replica module – Manage filesystem replica links between Everpure FlashBlades" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="purefb_fs_junction_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_fs_junction module – Manage FlashBlade file system junctions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

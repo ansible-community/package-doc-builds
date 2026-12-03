@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_ad module – Manage FlashBlade Active Directory Account<a class="headerlink" href="#everpure-flashblade-purefb-ad-module-manage-flashblade-active-directory-account" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -350,6 +350,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p><a class="reference internal" href="#parameters" id="id3">Parameters</a></p></li>
 <li><p><a class="reference internal" href="#notes" id="id4">Notes</a></p></li>
 <li><p><a class="reference internal" href="#examples" id="id5">Examples</a></p></li>
+<li><p><a class="reference internal" href="#return-values" id="id6">Return Values</a></p></li>
 </ul>
 </nav>
 <section id="synopsis">
@@ -357,6 +358,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <ul class="simple">
 <li><p>Add or delete FlashBlade Active Directory Account</p></li>
 <li><p>FlashBlade allows the creation of one AD computer account, or joining of an existing AD computer account.</p></li>
+<li><p>An account belongs to a server. An account of the default server <code class="docutils literal notranslate"><span class="pre">_array_server</span></code> has a plain name, an account of any other server is named <code class="docutils literal notranslate"><span class="pre">server::account</span></code>, and an account of a server in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::server::account</span></code>.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -364,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -390,6 +392,32 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-ca_certificate"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-parameter-ca-certificate"><strong>ca_certificate</strong></p>
+<a class="ansibleOptionLink" href="#parameter-ca_certificate" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of an existing certificate on the array for the Certificate Authority that signed the certificates of the configured directory, global catalog and Kerberos servers. The array uses it to validate those servers when it connects over LDAPS and Kerberos.</p>
+<p>Use the <a class="reference internal" href="purefb_certs_module.html#ansible-collections-everpure-flashblade-purefb-certs-module"><span class="std std-ref">everpure.flashblade.purefb_certs</span></a> module to create certificates.</p>
+<p>Mutually exclusive with <em>ca_certificate_group</em>.</p>
+<p>When omitted the array’s current setting is left unchanged. If neither a CA certificate nor a certificate group is configured the array does not validate server certificates. The module does not clear a configured CA.</p>
+<p>Switching from a configured <em>ca_certificate_group</em> to a certificate sends only the new reference. Check the result with <a class="reference internal" href="purefb_info_module.html#ansible-collections-everpure-flashblade-purefb-info-module"><span class="std std-ref">everpure.flashblade.purefb_info</span></a> and clear the old reference on the array if it is still reported.</p>
+<p>Requires REST API 2.27 or later (Purity//FB 4.8.3) and a py-pure-client release that includes FlashBlade REST 2.27 support.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-ca_certificate_group"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-parameter-ca-certificate-group"><strong>ca_certificate_group</strong></p>
+<a class="ansibleOptionLink" href="#parameter-ca_certificate_group" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of an existing certificate group on the array containing CA certificates that can validate the configured directory, global catalog and Kerberos servers.</p>
+<p>Use the <a class="reference internal" href="purefb_certgrp_module.html#ansible-collections-everpure-flashblade-purefb-certgrp-module"><span class="std std-ref">everpure.flashblade.purefb_certgrp</span></a> module to create certificate groups.</p>
+<p>Mutually exclusive with <em>ca_certificate</em>.</p>
+<p>When omitted the array’s current setting is left unchanged. The module does not clear a configured CA.</p>
+<p>Switching from a configured <em>ca_certificate</em> to a certificate group sends only the new reference. Check the result with <a class="reference internal" href="purefb_info_module.html#ansible-collections-everpure-flashblade-purefb-info-module"><span class="std std-ref">everpure.flashblade.purefb_info</span></a> and clear the old reference on the array if it is still reported.</p>
+<p>Requires REST API 2.27 or later (Purity//FB 4.8.3) and a py-pure-client release that includes FlashBlade REST 2.27 support.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-parameter-client-id"><strong>client_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -403,7 +431,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-computer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The common name of the computer account to be created in the Active Directory domain.</p>
-<p>If not specified, defaults to the name of the Active Directory configuration.</p>
+<p>If not specified, defaults to the account part of <em>name</em>, without the server and realm it may carry, with underscores replaced by hyphens.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -434,6 +462,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-domain" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The Active Directory domain to join</p>
+<p>Required to create the account.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -544,6 +573,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the AD account</p>
+<p>Either the plain account name, with <em>server</em> naming the server when it is not the default one, or the full name <code class="docutils literal notranslate"><span class="pre">server::account</span></code> or <code class="docutils literal notranslate"><span class="pre">realm::server::account</span></code>.</p>
+<p>A realm-scoped administrator must name a server of its realm, in the full name or in <em>server</em>; a plain name on its own is not placed in, or resolved to, the administrator’s realm.</p>
+<p>A task manages one account. A name that holds a comma, which the array reads as a list of names, is refused in every <em>state</em>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -551,6 +583,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Password string for <em>username</em></p>
+<p>Required to create the account.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -577,6 +610,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the local array server into which the AD account is added</p>
 <p>Do not provide if the AD account is to connect to the default server</p>
+<p>A server in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>.</p>
+<p>The module addresses the account as <code class="docutils literal notranslate"><span class="pre">server::name</span></code>. When <em>name</em> already is a full name, its server must be the one given here.</p>
+<p>This is the name of one server. A value that holds a comma is refused.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -613,6 +649,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Define whether the AD sccount is deleted or not</p>
 <p>Test state will perform a test against the suppied account name</p>
 <p>Rotate will force a keytab rotation for the specified account</p>
+<p><code class="docutils literal notranslate"><span class="pre">test</span></code> and <code class="docutils literal notranslate"><span class="pre">rotate</span></code> fail when the account does not exist</p>
+<p>With <em>ca_certificate</em> or <em>ca_certificate_group</em>, <code class="docutils literal notranslate"><span class="pre">test</span></code> runs the tests using that CA in place of the configured one and leaves the stored configuration unchanged</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -628,6 +666,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>A user capable of creating a computer account within the domain</p>
+<p>Required to create the account.</p>
 </div></td>
 </tr>
 </tbody>
@@ -666,6 +705,24 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"HOST/vip2.flashblade.acme.com"</span>
 <span class="w">    </span><span class="nt">global_catalog_servers</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gc1.flashblade.acme.com</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create new AD account for a server in a realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_ad</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::server1::ad_account</span>
+<span class="w">    </span><span class="nt">computer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FLASHBLADE-R1</span>
+<span class="w">    </span><span class="nt">domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme.com</span>
+<span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Administrator</span>
+<span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Password</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Test the AD account of a server in a realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_ad</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ad_account</span>
+<span class="w">    </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::server1</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
@@ -725,8 +782,123 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rotate</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create new AD account validating the domain controllers with a CA group</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_ad</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ad_account</span>
+<span class="w">    </span><span class="nt">computer</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FLASHBLADE</span>
+<span class="w">    </span><span class="nt">domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme.com</span>
+<span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Administrator</span>
+<span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Password</span>
+<span class="w">    </span><span class="nt">ca_certificate_group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">domain_ca_group</span>
+<span class="w">    </span><span class="nt">kerberos_servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kdc.acme.com</span>
+<span class="w">    </span><span class="nt">directory_servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ldap.acme.com</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Test an existing AD account against a candidate CA without applying it</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_ad</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ad_account</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+<span class="w">    </span><span class="nt">ca_certificate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">new_domain_ca</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Apply the CA certificate to an existing AD account</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_ad</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ad_account</span>
+<span class="w">    </span><span class="nt">ca_certificate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">new_domain_ca</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 </pre></div>
 </div>
+</section>
+<section id="return-values">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Return Values</a><a class="headerlink" href="#return-values" title="Link to this heading"></a></h2>
+<p>Common return values are documented <a class="reference internal" href="../../../reference_appendices/common_return_values.html#common-return-values"><span class="std std-ref">here</span></a>, the following are the fields unique to this module:</p>
+<table class="longtable ansible-option-table docutils align-default" style="width: 100%">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response"><strong>test_response</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Result of each test the array ran against the servers of the account.</p>
+<p>With <em>ca_certificate</em> or <em>ca_certificate_group</em> the tests used that CA in place of the configured one.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when <code class="docutils literal notranslate"><span class="pre">state=test</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/component_name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-component-name"><strong>component_name</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/component_name" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of the array component that ran the test.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;CH1.FM1&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/description"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-description"><strong>description</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/description" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>What the test checked.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;Validating</span> <span class="pre">connectivity</span> <span class="pre">to</span> <span class="pre">the</span> <span class="pre">directory</span> <span class="pre">server&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/destination"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-destination"><strong>destination</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/destination" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>URI of the server the test connected to.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;ldaps://ldap.acme.com:636&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/enabled"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-enabled"><strong>enabled</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/enabled" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Whether the tested service is enabled, as <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/resource_name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-resource-name"><strong>resource_name</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/resource_name" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Name of the Active Directory account that was tested.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;ad_account&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/success"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-success"><strong>success</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/success" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Whether the test passed, as <code class="docutils literal notranslate"><span class="pre">true</span></code> or <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response/test_type"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-ad-module-return-test-response-test-type"><strong>test_type</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response/test_type" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Type of test the array ran.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;connectivity&quot;</span></code></p>
+</div></td>
+</tr>
+</tbody>
+</table>
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -757,7 +929,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

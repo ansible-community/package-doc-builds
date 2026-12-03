@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_saml module – Manage FlashBlade SAML2 service and identity providers<a class="headerlink" href="#everpure-flashblade-purefb-saml-module-manage-flashblade-saml2-service-and-identity-providers" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -350,12 +350,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p><a class="reference internal" href="#parameters" id="id3">Parameters</a></p></li>
 <li><p><a class="reference internal" href="#notes" id="id4">Notes</a></p></li>
 <li><p><a class="reference internal" href="#examples" id="id5">Examples</a></p></li>
+<li><p><a class="reference internal" href="#return-values" id="id6">Return Values</a></p></li>
 </ul>
 </nav>
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Enable or disable FlashBlade SAML2 providers</p></li>
+<li><p>Identity providers are array-level objects. A provider cannot be created in a realm, so the module refuses a realm-qualified <em>name</em> (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>).</p></li>
+<li><p>To make a provider available to a realm, share it with the realm using <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a> with <em>resource_type=sso/saml2/idps</em> and <em>scope_type=realms</em>. A shared provider keeps its unqualified name.</p></li>
+<li><p>The certificates and the certificate group a provider refers to must be array-level objects as well. The array refuses one that belongs to a realm, so the module refuses a realm-qualified reference.</p></li>
+<li><p>An administrator whose access is limited to a realm can read the providers shared with that realm. The array refuses that administrator <em>state=test</em> and the creation or modification of a provider, and answers for any other provider that it does not exist.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +368,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -396,6 +401,23 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-binding"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-binding"><strong>binding</strong></p>
+<a class="ansibleOptionLink" href="#parameter-binding" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>SAML2 binding used for the request from the FlashBlade to the identity provider.</p>
+<p>When not set the array default of <code class="docutils literal notranslate"><span class="pre">http-redirect</span></code> applies on creation and the current value is kept on update.</p>
+<p>Sent together with <em>services</em> whenever either is given, as the array requires.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">none</span></code> for the <code class="docutils literal notranslate"><span class="pre">object</span></code> service.</p>
+<p>Requires REST 2.17 or higher.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;http-redirect&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-client-id"><strong>client_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -404,14 +426,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-decryption_credential"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-decryption-credential"><strong>decryption_credential</strong></p>
 <a class="ansibleOptionLink" href="#parameter-decryption_credential" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The credential used by the service provider to decrypt encrypted SAML assertions from the identity provider</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-disable_warnings"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-disable-warnings"><strong>disable_warnings</strong></p>
 <a class="ansibleOptionLink" href="#parameter-disable_warnings" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.18.0</em></p>
@@ -424,31 +446,33 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-enabled"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-enabled"><strong>enabled</strong></p>
 <a class="ansibleOptionLink" href="#parameter-enabled" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Defines the enabled state of the identity provider</p>
+<td><div class="ansible-option-cell"><p>Defines the enabled state of the identity provider.</p>
+<p>When not set the identity provider is created disabled and the current state is kept on update.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
-<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-encrypt_asserts"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-encrypt-asserts"><strong>encrypt_asserts</strong></p>
+<a class="ansibleOptionLink" href="#parameter-encrypt_asserts" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>If set to true, SAML assertions will be encrypted by the identity provider.</p>
+<p>When not set the array default of <code class="docutils literal notranslate"><span class="pre">false</span></code> applies on creation and the current value is kept on update.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
 </ul>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
-<div class="ansibleOptionAnchor" id="parameter-encrypt_asserts"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-encrypt-asserts"><strong>encrypt_asserts</strong></p>
-<a class="ansibleOptionLink" href="#parameter-encrypt_asserts" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
-</div></td>
-<td><div class="ansible-option-cell"><p>If set to true, SAML assertions will be encrypted by the identity provider</p>
-<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
-<ul class="simple">
-<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
-</ul>
-</div></td>
-</tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-entity_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-entity-id"><strong>entity_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-entity_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.21.0</em></p>
@@ -456,14 +480,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>A globally unique name for the identity provider</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-fb_url"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-fb-url"><strong>fb_url</strong></p>
 <a class="ansibleOptionLink" href="#parameter-fb_url" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>FlashBlade management IP address or Hostname.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-id_token"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-id-token"><strong>id_token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-id_token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -473,7 +497,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires a matching API Client to be registered on the array (see <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>).</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-issuer"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-issuer"><strong>issuer</strong></p>
 <a class="ansibleOptionLink" href="#parameter-issuer" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -482,7 +506,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-key_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-key-id"><strong>key_id</strong></p>
 <a class="ansibleOptionLink" href="#parameter-key_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -491,21 +515,45 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Used with <em>private_key_file</em>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-metadata_url"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-metadata-url"><strong>metadata_url</strong></p>
 <a class="ansibleOptionLink" href="#parameter-metadata_url" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The URL of the identity provider metadata</p>
 </div></td>
 </tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-metadata_url_ca_certificate"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-metadata-url-ca-certificate"><strong>metadata_url_ca_certificate</strong></p>
+<a class="ansibleOptionLink" href="#parameter-metadata_url_ca_certificate" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of the CA certificate used to validate the authenticity of the identity provider server when <em>metadata_url</em> is fetched.</p>
+<p>Mutually exclusive with <em>metadata_url_ca_certificate_group</em>, which is cleared when this is set.</p>
+<p>The array matches this name exactly, letter case included.</p>
+<p>Requires REST 2.17 or higher.</p>
+</div></td>
+</tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-metadata_url_ca_certificate_group"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-metadata-url-ca-certificate-group"><strong>metadata_url_ca_certificate_group</strong></p>
+<a class="ansibleOptionLink" href="#parameter-metadata_url_ca_certificate_group" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Name of a certificate group containing CA certificates that can validate the authenticity of the identity provider server when <em>metadata_url</em> is fetched. The group must contain at least one certificate.</p>
+<p>Mutually exclusive with <em>metadata_url_ca_certificate</em>, which is cleared when this is set.</p>
+<p>The array matches this name exactly, letter case included.</p>
+<p>Requires REST 2.17 or higher.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the SAML2 identity provider (IdP)</p>
+<p>Providers are array-level objects, so the name cannot be realm-qualified (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>).</p>
+<p>This is the name of one provider. A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern and as a separator of names, is refused.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_file"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-private-key-file"><strong>private_key_file</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_file" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -514,7 +562,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Requires <em>client_id</em>, <em>key_id</em>, <em>issuer</em> and <em>username</em>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-private_key_password"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-private-key-password"><strong>private_key_password</strong></p>
 <a class="ansibleOptionLink" href="#parameter-private_key_password" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -522,14 +570,32 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <td><div class="ansible-option-cell"><p>Password protecting <em>private_key_file</em>, if encrypted.</p>
 </div></td>
 </tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-services"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-services"><strong>services</strong></p>
+<a class="ansibleOptionLink" href="#parameter-services" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Services that the SAML2 SSO authentication is used for.</p>
+<p>When not set the array default of <code class="docutils literal notranslate"><span class="pre">management</span></code> applies on creation and the current value is kept on update.</p>
+<p>The array requires <em>services</em> and <em>binding</em> to be set together, so when one is given the module sends the other as well.</p>
+<p>The array allows one identity provider per service and validates the combination with <em>binding</em>, accepting <code class="docutils literal notranslate"><span class="pre">management</span></code> with <code class="docutils literal notranslate"><span class="pre">http-redirect</span></code> and <code class="docutils literal notranslate"><span class="pre">object</span></code> with <code class="docutils literal notranslate"><span class="pre">none</span></code>.</p>
+<p>Requires REST 2.17 or higher.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;management&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;object&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-sign_request"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-sign-request"><strong>sign_request</strong></p>
 <a class="ansibleOptionLink" href="#parameter-sign_request" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>If set to true, SAML requests will be signed by the service provider.</p>
+<p>When not set the array default of <code class="docutils literal notranslate"><span class="pre">false</span></code> applies on creation and the current value is kept on update.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
-<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
 </ul>
 </div></td>
@@ -542,15 +608,42 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-sp_entity_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-sp-entity-id"><strong>sp_entity_id</strong></p>
+<a class="ansibleOptionLink" href="#parameter-sp_entity_id" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Service provider entity ID. When not set the array generates one.</p>
+<p>All members of a fleet must use the same service provider entity ID for SAML users to operate on remote arrays.</p>
+<p>Requires REST 2.24 or higher.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Define whether the API client should exist or not, or test.</p>
+<td><div class="ansible-option-cell"><p>Define whether the identity provider should exist or not, or test its configuration.</p>
+<p><code class="docutils literal notranslate"><span class="pre">test</span></code> fails when the identity provider does not exist.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;present&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;test&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-trust_other_saml_sps_in_fleet"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-trust-other-saml-sps-in-fleet"><strong>trust_other_saml_sps_in_fleet</strong></p>
+<a class="ansibleOptionLink" href="#parameter-trust_other_saml_sps_in_fleet" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>When <code class="docutils literal notranslate"><span class="pre">false</span></code> the array verifies that the source and target arrays have matching SAML configurations (same identity provider and same service provider entity ID) before allowing remote command execution in a fleet.</p>
+<p>When <code class="docutils literal notranslate"><span class="pre">true</span></code> remote command execution is allowed from other fleet members without verifying SAML configuration consistency. Keep this <code class="docutils literal notranslate"><span class="pre">false</span></code> unless there is a specific need.</p>
+<p>Only available when <em>services</em> includes <code class="docutils literal notranslate"><span class="pre">management</span></code>.</p>
+<p>Requires REST 2.24 or higher.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
 </ul>
 </div></td>
 </tr>
@@ -574,7 +667,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-x509_cert"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-parameter-x509-cert"><strong>x509_cert</strong></p>
 <a class="ansibleOptionLink" href="#parameter-x509_cert" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The X509 certificate that the service provider uses to verify the SAML response signature from the identity provider</p>
+<td><div class="ansible-option-cell"><p>Name of the certificate, managed by <a class="reference internal" href="purefb_certs_module.html#ansible-collections-everpure-flashblade-purefb-certs-module"><span class="std std-ref">everpure.flashblade.purefb_certs</span></a>, that the service provider uses to verify the SAML response signature from the identity provider.</p>
+<p>The array stores a reference to the certificate, not the certificate itself.</p>
+<p>This and the other certificates and the certificate group the provider refers to must be array-level objects. A name that belongs to a realm (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>) is refused.</p>
 </div></td>
 </tr>
 </tbody>
@@ -597,13 +692,55 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myIDP</span>
 <span class="w">    </span><span class="nt">array_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://10.10.10.2"</span>
 <span class="w">    </span><span class="nt">metadata_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://myidp.acme.com/adfs/ls"</span>
-<span class="w">    </span><span class="nt">x509_cert</span><span class="p">:</span><span class="w"> </span><span class="s">"</span><span class="cp">{{</span><span class="nv">lookup</span><span class="o">(</span><span class="s1">'file'</span><span class="o">,</span> <span class="s1">'x509_cert_file'</span><span class="o">)</span> <span class="cp">}}</span><span class="s">"</span>
+<span class="w">    </span><span class="nt">x509_cert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">idp-signing-cert</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create SAML2 SSO for the management service with a fleet-wide SP entity ID</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_saml</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myIDP</span>
+<span class="w">    </span><span class="nt">array_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://10.10.10.2"</span>
+<span class="w">    </span><span class="nt">metadata_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://myidp.acme.com/adfs/ls"</span>
+<span class="w">    </span><span class="nt">metadata_url_ca_certificate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">idp-ca</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">management</span>
+<span class="w">    </span><span class="nt">sp_entity_id</span><span class="p">:</span><span class="w"> </span><span class="s">"https://sso.acme.com/flashblade-fleet"</span>
+<span class="w">    </span><span class="nt">trust_other_saml_sps_in_fleet</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create SAML2 SSO for the object service</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_saml</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myObjectIDP</span>
+<span class="w">    </span><span class="nt">array_url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://10.10.10.2"</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://myidp.acme.com/sso"</span>
+<span class="w">    </span><span class="nt">entity_id</span><span class="p">:</span><span class="w"> </span><span class="s">"https://myidp.acme.com/idp"</span>
+<span class="w">    </span><span class="nt">x509_cert</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">idp-signing-cert</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">object</span>
+<span class="w">    </span><span class="nt">binding</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Share the object service identity provider with a realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_resource_access</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sso/saml2/idps</span>
+<span class="w">    </span><span class="nt">resource_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myObjectIDP</span>
+<span class="w">    </span><span class="nt">scope_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">scope_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Test the SAML2 SSO configuration</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_saml</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myIDP</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enable SAML2 SSO</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_saml</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myISO</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myIDP</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
@@ -616,6 +753,45 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 </pre></div>
 </div>
+</section>
+<section id="return-values">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Return Values</a><a class="headerlink" href="#return-values" title="Link to this heading"></a></h2>
+<p>Common return values are documented <a class="reference internal" href="../../../reference_appendices/common_return_values.html#common-return-values"><span class="std std-ref">here</span></a>, the following are the fields unique to this module:</p>
+<table class="longtable ansible-option-table docutils align-default" style="width: 100%">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-prn"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-return-prn"><strong>prn</strong></p>
+<a class="ansibleOptionLink" href="#return-prn" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Pure Resource Name of the identity provider, for use in object policies.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when state is present and the provider exists</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;prn::iam:array-id/local::saml-provider/myIDP&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-sp_entity_id"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-return-sp-entity-id"><strong>sp_entity_id</strong></p>
+<a class="ansibleOptionLink" href="#return-sp_entity_id" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Service provider entity ID, either the configured value or the array generated one.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when state is present and the provider exists</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;https://10.10.10.2/saml2/service-provider-metadata/myIDP&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-test_response"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-saml-module-return-test-response"><strong>test_response</strong></p>
+<a class="ansibleOptionLink" href="#return-test_response" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Results of the SAML2 configuration tests.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when state is test</p>
+</div></td>
+</tr>
+</tbody>
+</table>
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -646,7 +822,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

@@ -27,7 +27,7 @@
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="everpure.flashblade.purefb_remote_cred module – Create, modify and delete FlashBlade object store remote credentials" href="purefb_remote_cred_module.html" />
+    <link rel="next" title="everpure.flashblade.purefb_realm_connection module – Manage realm connections between Everpure FlashBlades" href="purefb_realm_connection_module.html" />
     <link rel="prev" title="everpure.flashblade.purefb_ra module – Enable or Disable Everpure FlashBlade Remote Assist" href="purefb_ra_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_realm module – Manage realms on Everpure FlashBlades<a class="headerlink" href="#everpure-flashblade-purefb-realm-module-manage-realms-on-everpure-flashblades" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -355,7 +355,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="synopsis">
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Create, delete or modify realms on Everpure FlashBlades.</p></li>
+<li><p>Create, rename, destroy, recover or eradicate realms on Everpure FlashBlades and manage the QoS policy, the default object store server and the default inbound TLS policy of a realm.</p></li>
+<li><p>The array matches realm names without regard to letter case.</p></li>
+<li><p>A realm-scoped administrator can manage the default object store server of its own realm. Creating or renaming a realm and changing its QoS policy or its default inbound TLS policy require an array administrator.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -363,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -395,6 +397,35 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>ID of the API Client that issues the identity token.</p>
 <p>Used with <em>private_key_file</em>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-default_inbound_tls_policy"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-realm-module-parameter-default-inbound-tls-policy"><strong>default_inbound_tls_policy</strong></p>
+<a class="ansibleOptionLink" href="#parameter-default_inbound_tls_policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>TLS policy for inbound connections to the network interfaces of the realm that have no TLS policy of their own. Without it these interfaces cannot be reached using TLS.</p>
+<p>Only a TLS policy of the realm can be used. Accepts the fully qualified name <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code> or the bare policy name, which is qualified with the realm name automatically. A name qualified with any other realm is refused.</p>
+<p>The policy must already exist inside the realm, so it is set by a later task than the one that creates or recovers the realm.</p>
+<p>Set to an empty string (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>) to clear the policy. When omitted the current policy is left unchanged.</p>
+<p>With <em>rename</em> the policy is looked up under the new realm name; a value qualified with the old realm name is accepted.</p>
+<p>A realm that was renamed by other means while it had a default inbound TLS policy has to get its previous name back before the policy can be changed. The module fails without changing anything and names the previous name of the realm.</p>
+<p>Only used when <em>state</em> is <code class="docutils literal notranslate"><span class="pre">present</span></code>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-default_object_server"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-realm-module-parameter-default-object-server"><strong>default_object_server</strong></p>
+<a class="ansibleOptionLink" href="#parameter-default_object_server" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Server inside the realm that object store accounts and virtual hosts created in the realm are exported through when no server is given.</p>
+<p>Accepts the fully qualified name <code class="docutils literal notranslate"><span class="pre">realm::server</span></code> or the bare server name, which is qualified with the realm name automatically. A name qualified with any other realm is refused.</p>
+<p>The server must already exist inside the realm. A realm that is created or recovered by the task has no servers, so the default is set by a later task, after the server has been created.</p>
+<p>Set to an empty string (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>) to clear the default. When omitted the current default is left unchanged.</p>
+<p>The array refuses to delete a server while it is the realm default, so clear the default before deleting the server.</p>
+<p>With <em>rename</em> the server is looked up under the new realm name; a value qualified with the old realm name is accepted.</p>
+<p>Only used when <em>state</em> is <code class="docutils literal notranslate"><span class="pre">present</span></code>.</p>
+<p>Requires Purity//FB 4.6.3 (REST API 2.20) or higher.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -462,7 +493,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The name of the realm.</p>
-<p>This has to be unique and not equal to any existing realm or pod.</p>
+<p>This has to be unique among the realms of the array, including destroyed realms that are pending eradication.</p>
+<p>A realm name cannot contain <code class="docutils literal notranslate"><span class="pre">::</span></code> or a comma.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -486,15 +518,25 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <div class="ansibleOptionAnchor" id="parameter-qos_policy"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-realm-module-parameter-qos-policy"><strong>qos_policy</strong></p>
 <a class="ansibleOptionLink" href="#parameter-qos_policy" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>QoS policy to apply to the realm</p>
+<td><div class="ansible-option-cell"><p>QoS policy to apply to the realm. A different policy that is attached to the realm is replaced.</p>
+<p>Set to an empty string (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>) to detach the QoS policy from the realm. When omitted the current policy is left unchanged.</p>
+<p>QoS policies are not visible to a realm-scoped administrator, so the QoS policy of a realm can only be managed by an array administrator.</p>
+<p>Only used when <em>state</em> is <code class="docutils literal notranslate"><span class="pre">present</span></code>.</p>
+<p>Requires Purity//FB 4.6.3 (REST API 2.20) or higher.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-rename"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-realm-module-parameter-rename"><strong>rename</strong></p>
 <a class="ansibleOptionLink" href="#parameter-rename" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Value to rename the specified realm to</p>
-<p>This has to be unique and not equal to any existing realm or pods.</p>
+<td><div class="ansible-option-cell"><p>Value to rename the specified realm to.</p>
+<p>This has to be unique among the realms of the array and cannot contain <code class="docutils literal notranslate"><span class="pre">::</span></code>. The module fails without changing anything when another realm already has the new name.</p>
+<p>The other options of the task are applied to the renamed realm in the same run. A destroyed realm is recovered before it is renamed.</p>
+<p>When <em>name</em> no longer exists and a realm with the new name does, the rename is treated as already applied and the other options of the task are applied to the realm with the new name. The module cannot tell that realm from one that never had the old name, so it warns when this changes the realm.</p>
+<p>When neither <em>name</em> nor the new name exists the realm is created with the new name. A new name equal to <em>name</em> renames nothing.</p>
+<p>The array does not rename a realm to its own name in another letter case; such a request is refused.</p>
+<p>The array accepts no change to the default inbound TLS policy of a realm that was renamed while it had one. A realm that has such a policy is therefore renamed in three steps. The policy is cleared, the realm is renamed and the policy, or the one given in <em>default_inbound_tls_policy</em>, is set under the new name of the realm.</p>
+<p>Only used when <em>state</em> is <code class="docutils literal notranslate"><span class="pre">present</span></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -502,6 +544,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Define whether the realm should exist or not.</p>
+<p>A realm can only be destroyed when it is empty. The objects inside the realm, the resource accesses that share an array-level object with it (see <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>) and the management access policy rules scoped to it (see <a class="reference internal" href="purefb_mgmt_policy_module.html#ansible-collections-everpure-flashblade-purefb-mgmt-policy-module"><span class="std std-ref">everpure.flashblade.purefb_mgmt_policy</span></a>) have to be removed first. The module fails without changing anything when it finds such a resource access or rule.</p>
+<p>A QoS policy attached to the realm is detached before the realm is destroyed. It is not attached again when the realm is recovered unless <em>qos_policy</em> is given.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;absent&quot;</span></code></p></li>
@@ -555,6 +599,13 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Detach the QoS policy from realm foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">qos_policy</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Destroy realm</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
@@ -582,6 +633,42 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">rename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Rename realm bar to baz and replace its QoS policy in the same task</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar</span>
+<span class="w">    </span><span class="nt">rename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">baz</span>
+<span class="w">    </span><span class="nt">qos_policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm2_qos</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set the default object store server of realm foo to foo::s3srv</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">default_object_server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3srv</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Clear the default object store server of realm foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">default_object_server</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set the default inbound TLS policy of realm foo to foo::strict</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">default_inbound_tls_policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">strict</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Clear the default inbound TLS policy of realm foo</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_realm</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">default_inbound_tls_policy</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-9f276a18-50ab-446e-8a0c-666a3529a1b6</span>
 </pre></div>
 </div>
 <section id="authors">
@@ -607,14 +694,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="purefb_ra_module.html" class="btn btn-neutral float-left" title="everpure.flashblade.purefb_ra module – Enable or Disable Everpure FlashBlade Remote Assist" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="purefb_remote_cred_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_remote_cred module – Create, modify and delete FlashBlade object store remote credentials" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="purefb_realm_connection_module.html" class="btn btn-neutral float-right" title="everpure.flashblade.purefb_realm_connection module – Manage realm connections between Everpure FlashBlades" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

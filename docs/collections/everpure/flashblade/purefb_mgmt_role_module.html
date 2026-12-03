@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_mgmt_role module – Manage FlashBlade custom management roles, permissions, and policy attachment<a class="headerlink" href="#everpure-flashblade-purefb-mgmt-role-module-manage-flashblade-custom-management-roles-permissions-and-policy-attachment" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -358,7 +358,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <li><p>Manage FlashBlade Management Access Roles and the permissions they grant (<em>object=role</em>).</p></li>
 <li><p>Attach or detach management access policies to a local admin (<em>object=admin_attach</em>) or to a directory-service role mapping (<em>object=ds_attach</em>).</p></li>
 <li><p>Policies and their rules are managed by <a class="reference internal" href="purefb_mgmt_policy_module.html#ansible-collections-everpure-flashblade-purefb-mgmt-policy-module"><span class="std std-ref">everpure.flashblade.purefb_mgmt_policy</span></a>.</p></li>
-<li><p>API-client policy attachment is not covered here; it is managed via the <em>access_policies</em> field on <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a>.</p></li>
+<li><p>Roles, local admins, directory-service role mappings and management access policies are array-level objects and are named without a realm prefix. Access to a realm comes from the rules of a policy. A rule with the scope type <code class="docutils literal notranslate"><span class="pre">realms</span></code> grants its role, built-in or custom, in that realm to every admin and role mapping the policy is attached to. An admin that holds only such policies is limited to those realms.</p></li>
+<li><p>An administrator who is limited to a realm cannot read roles, role mappings or policy attachments, so run this module as an administrator with array-wide access. A read that the array refuses fails the task with the message of the array.</p></li>
+<li><p>API-client policy attachment is not covered here. Policies are fixed when the client is created via the <em>access_policies</em> option of <a class="reference internal" href="purefb_apiclient_module.html#ansible-collections-everpure-flashblade-purefb-apiclient-module"><span class="std std-ref">everpure.flashblade.purefb_apiclient</span></a> and cannot be changed afterwards.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -366,7 +368,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -390,6 +392,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the local admin whose policy list should be reconciled.</p>
 <p>Required for <em>object=admin_attach</em>.</p>
+<p>Admins are array-level objects, named without a realm prefix.</p>
+<p>This is the name of one admin. A comma-separated list of names is refused.</p>
 <p>The array refuses policy changes on built-in users (such as <code class="docutils literal notranslate"><span class="pre">pureuser</span></code>); use a local admin created by <a class="reference internal" href="purefb_user_module.html#ansible-collections-everpure-flashblade-purefb-user-module"><span class="std std-ref">everpure.flashblade.purefb_user</span></a>.</p>
 </div></td>
 </tr>
@@ -415,6 +419,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of fleet member on which to perform the operation.</p>
 <p>This requires the array receiving the request is a member of a fleet and the context name to be a member of the same fleet.</p>
+<p>Not supported with <em>object=ds_attach</em>, which fails when it is set. The REST API offers no fleet context for directory-service role mappings.</p>
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">&quot;&quot;</span></code></p>
 </div></td>
 </tr>
@@ -444,6 +449,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the directory-service role mapping whose policy list should be reconciled.</p>
 <p>Required for <em>object=ds_attach</em>.</p>
+<p>Role mappings are array-level objects, named without a realm prefix.</p>
+<p>This is the name of one role mapping. A comma-separated list of names is refused.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -487,6 +494,9 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the custom role. Required for <em>object=role</em>.</p>
 <p>Maximum 63 characters. Cannot begin with an underscore (reserved).</p>
+<p>The array matches role names without regard to letter case.</p>
+<p>This is the name of one role. A name that holds a comma or a <code class="docutils literal notranslate"><span class="pre">*</span></code>, which the array reads as a list of names or as a pattern, is refused.</p>
+<p>Roles are array-level objects. The array does not accept a realm prefix (<code class="docutils literal notranslate"><span class="pre">realm::name</span></code>) in a role name. To use a custom role in a realm, grant it in a rule with the scope type <code class="docutils literal notranslate"><span class="pre">realms</span></code> in <a class="reference internal" href="purefb_mgmt_policy_module.html#ansible-collections-everpure-flashblade-purefb-mgmt-policy-module"><span class="std std-ref">everpure.flashblade.purefb_mgmt_policy</span></a>.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -540,6 +550,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>List of management access policy names to attach (with <em>state=present</em>) or detach (with <em>state=absent</em>) from the subject.</p>
 <p>Names are matched against the attached policies case-insensitively.</p>
+<p>A policy whose rules are scoped to a realm is itself an array-level object and is named without a realm prefix.</p>
 <p>Required for <em>object=admin_attach</em> and <em>object=ds_attach</em>.</p>
 </div></td>
 </tr>
@@ -565,6 +576,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>For <em>object=role</em>, whether the role should exist.</p>
+<p>A role that a rule of any management access policy still grants is not deleted. The task fails until the rule is removed with <a class="reference internal" href="purefb_mgmt_policy_module.html#ansible-collections-everpure-flashblade-purefb-mgmt-policy-module"><span class="std std-ref">everpure.flashblade.purefb_mgmt_policy</span></a>.</p>
 <p>For attachment modes, whether the listed policies should be attached (<code class="docutils literal notranslate"><span class="pre">present</span></code>) or detached (<code class="docutils literal notranslate"><span class="pre">absent</span></code>). Other policies on the subject are untouched.</p>
 <p>Detaching from a subject that does not exist is a no-op; attaching to one fails.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
@@ -609,6 +621,17 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Grant the custom role in a realm with a rule of a management access policy</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_mgmt_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-a-ops</span>
+<span class="w">    </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backup-operator</span>
+<span class="w">        </span><span class="nt">scope</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tenant-a</span>
+<span class="w">          </span><span class="nt">resource_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realms</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Grant a role read-only on a second resource, remove any other permissions</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_mgmt_role</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">object</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">role</span>
@@ -621,7 +644,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete a custom role</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete a custom role (fails while a policy rule still grants it)</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_mgmt_role</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">object</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">role</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">backup-operator</span>
@@ -629,7 +652,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Attach a policy to a local admin</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Attach the realm-scoped policy to a local admin (the policy name has no realm prefix)</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_mgmt_role</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">object</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin_attach</span>
 <span class="w">    </span><span class="nt">admin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">svc-automation</span>
@@ -650,7 +673,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Pure Storage Ansible Team (&#64;avk)</p></li>
+<li><p>Everpure Ansible Team (&#64;avk)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -677,7 +700,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

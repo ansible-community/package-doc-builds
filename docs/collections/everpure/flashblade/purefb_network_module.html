@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_network module – Manage network interfaces in a Everpure FlashBlade<a class="headerlink" href="#everpure-flashblade-purefb-network-module-manage-network-interfaces-in-a-everpure-flashblade" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -357,6 +357,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <ul class="simple">
 <li><p>This module manages network interfaces on Everpure FlashBlade.</p></li>
 <li><p>When creating a network interface a subnet must already exist with a network prefix that covers the IP address of the interface being created.</p></li>
+<li><p>An interface in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. Its subnet must first be shared with the realm using <a class="reference internal" href="purefb_resource_access_module.html#ansible-collections-everpure-flashblade-purefb-resource-access-module"><span class="std std-ref">everpure.flashblade.purefb_resource_access</span></a>.</p></li>
+<li><p>To bring up an isolated realm, create an <code class="docutils literal notranslate"><span class="pre">egress-only</span></code> interface in the realm first, point the realm’s DNS at it with <a class="reference internal" href="purefb_dns_module.html#ansible-collections-everpure-flashblade-purefb-dns-module"><span class="std std-ref">everpure.flashblade.purefb_dns</span></a>, create the realm server with <a class="reference internal" href="purefb_server_module.html#ansible-collections-everpure-flashblade-purefb-server-module"><span class="std std-ref">everpure.flashblade.purefb_server</span></a>, then switch the interface to the <code class="docutils literal notranslate"><span class="pre">data</span></code> service and attach the server. The interface, the DNS configuration and the server are all named with the realm, as <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. Tear down in the reverse order.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -364,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -401,8 +403,14 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-attached_server" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the server you want to attach to the interface</p>
-<p>To attach to a server on a Realm, set the value to realm-1::server-1</p>
+<p>An interface and its server must be in the same realm, or both outside of any realm. The server of an interface named <code class="docutils literal notranslate"><span class="pre">realm-1::foo</span></code> is given as <code class="docutils literal notranslate"><span class="pre">realm-1::server-1</span></code>. A server named without a realm is looked up in the realm of the interface, so <code class="docutils literal notranslate"><span class="pre">server-1</span></code> is the same server there. A server of another realm, and a server of a realm on an array-level interface, is refused.</p>
 <p>Only 1 server per Network Interface.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">egress-only</span></code> interface cannot have a server. To attach one to such an interface, set <em>services</em> to <code class="docutils literal notranslate"><span class="pre">data</span></code> in the same task.</p>
+<p>Set to an empty string to detach the interface from its server. The array keeps the default <code class="docutils literal notranslate"><span class="pre">_array_server</span></code> on <code class="docutils literal notranslate"><span class="pre">data</span></code> and <code class="docutils literal notranslate"><span class="pre">sts</span></code> interfaces, so an empty string on those is the same as <code class="docutils literal notranslate"><span class="pre">_array_server</span></code>.</p>
+<p>An array-level interface that the array reports without a server, such as an <code class="docutils literal notranslate"><span class="pre">egress-only</span></code> interface, is attached to the default <code class="docutils literal notranslate"><span class="pre">_array_server</span></code> in the same request when it is switched to the <code class="docutils literal notranslate"><span class="pre">data</span></code> or <code class="docutils literal notranslate"><span class="pre">sts</span></code> service, unless the task names a server. A <code class="docutils literal notranslate"><span class="pre">data</span></code> or <code class="docutils literal notranslate"><span class="pre">sts</span></code> interface that is reported without a server is attached to <code class="docutils literal notranslate"><span class="pre">_array_server</span></code> as well when the task states <em>services</em> or an empty <em>attached_server</em>.</p>
+<p>The default <code class="docutils literal notranslate"><span class="pre">_array_server</span></code> is an array-level server and cannot be attached to an interface in a realm, so an interface in a realm has no default server. A <code class="docutils literal notranslate"><span class="pre">data</span></code> interface in a realm therefore always names a server of its realm, and creating one, switching one to <code class="docutils literal notranslate"><span class="pre">data</span></code> or detaching one without a server is refused. Use <code class="docutils literal notranslate"><span class="pre">egress-only</span></code> for an interface in a realm that has no server.</p>
+<p>A server that does not exist fails the task before anything is changed, in check mode as well.</p>
+<p>Requires REST 2.16.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -478,6 +486,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Interface Name.</p>
+<p>An interface in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. A name without a realm is an array-level interface. It is never completed with a realm, so an administrator whose access is limited to a realm must use the realm-qualified name.</p>
+<p>This is the name of one interface. A name with a <code class="docutils literal notranslate"><span class="pre">*</span></code> or a comma, which the array reads as a pattern or as a list of names, is refused.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -498,18 +508,38 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
-<div class="ansibleOptionAnchor" id="parameter-services"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-network-module-parameter-services"><strong>services</strong></p>
-<a class="ansibleOptionLink" href="#parameter-services" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<div class="ansibleOptionAnchor" id="parameter-rdma_enabled"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-network-module-parameter-rdma-enabled"><strong>rdma_enabled</strong></p>
+<a class="ansibleOptionLink" href="#parameter-rdma_enabled" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+<p><em class="ansible-option-versionadded">added in everpure.flashblade 1.30.0</em></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Define which services are configured for the interfaces.</p>
+<td><div class="ansible-option-cell"><p>Enable RDMA on the interface. Only valid with the <code class="docutils literal notranslate"><span class="pre">data</span></code> service.</p>
+<p>When omitted, the array enables RDMA on a new <code class="docutils literal notranslate"><span class="pre">data</span></code> interface and leaves an existing interface unchanged.</p>
+<p>Requires REST 2.28 (Purity//FB 4.8.4).</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
-<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;data&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
-<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;replication&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
 </ul>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-services"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-network-module-parameter-services"><strong>services</strong></p>
+<a class="ansibleOptionLink" href="#parameter-services" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Define which service is configured for the interface.</p>
+<p>Defaults to <code class="docutils literal notranslate"><span class="pre">data</span></code> when creating an interface. When modifying an existing interface an omitted value leaves the current service unchanged.</p>
+<p><code class="docutils literal notranslate"><span class="pre">egress-only</span></code> requires REST 2.19 (Purity//FB 4.6.1) and carries no server; <code class="docutils literal notranslate"><span class="pre">sts</span></code> requires REST 2.17 (Purity//FB 4.5.6) and always uses the default <code class="docutils literal notranslate"><span class="pre">_array_server</span></code>.</p>
+<p>Moving an interface off the <code class="docutils literal notranslate"><span class="pre">data</span></code> service disables RDMA on it, and moving it to <code class="docutils literal notranslate"><span class="pre">egress-only</span></code> also detaches any server, as the array requires.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;data&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;replication&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;egress-only&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;sts&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-network-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -521,7 +551,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-username"></div><p class="ansible-option-title" id="ansible-collections-everpure-flashblade-purefb-network-module-parameter-username"><strong>username</strong></p>
 <a class="ansibleOptionLink" href="#parameter-username" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.26.0</em></p>
@@ -553,12 +583,54 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a new network interface named foo with attached server named server-1 in a Realm named realm-1</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a data interface with RDMA disabled</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_network</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
 <span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.23</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data</span>
+<span class="w">    </span><span class="nt">rdma_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an egress-only interface in realm realm-1, on a subnet shared with that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_network</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::egress</span>
+<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.24</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">egress-only</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Switch the realm interface to the data service and attach a server of its realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_network</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::egress</span>
+<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.24</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data</span>
+<span class="w">    </span><span class="nt">attached_server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::server-1</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a data interface named foo in realm realm-1 with attached server server-1 of that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_network</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::foo</span>
+<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.23</span>
 <span class="w">    </span><span class="nt">attached_server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm-1::server-1</span>
 <span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">present</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Detach network interface foo from its server</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_network</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.23</span>
+<span class="w">    </span><span class="nt">attached_server</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create an STS interface for object identity federation</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_network</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sts</span>
+<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.21.200.25</span>
+<span class="w">    </span><span class="nt">services</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sts</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
 
@@ -608,7 +680,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

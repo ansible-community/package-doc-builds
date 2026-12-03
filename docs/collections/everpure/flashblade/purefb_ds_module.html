@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_ds module – Configure FlashBlade Directory Service<a class="headerlink" href="#everpure-flashblade-purefb-ds-module-configure-flashblade-directory-service" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -357,6 +357,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <ul class="simple">
 <li><p>Create, modify or erase directory services configurations. There is no facility to SSL certificates at this time. Use the FlashBlade GUI for this additional configuration work.</p></li>
 <li><p>If updating a directory service and <em>bind_password</em> is provided this will always cause a change, even if the password given isn’t different from the current, unless <em>force_bind_password</em> is <code class="docutils literal notranslate"><span class="pre">false</span></code>. The array never reports the password, so the module cannot compare it.</p></li>
+<li><p>Every server has its own NFS directory service, selected with <em>nfs_server</em>. For a server in a realm give the server as <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>. The <code class="docutils literal notranslate"><span class="pre">management</span></code> directory service and the NFS directory service of the default server are array-level and are not available to a realm-scoped administrator.</p></li>
+<li><p>The module configures directory services that exist on the array. The array-level ones always exist, and the NFS directory service of a server is created and deleted with the server. A directory service that does not exist, or that the user is not allowed to see, fails the task when <em>state</em> is <code class="docutils literal notranslate"><span class="pre">present</span></code> or <code class="docutils literal notranslate"><span class="pre">test</span></code> and is reported as unchanged when <em>state</em> is <code class="docutils literal notranslate"><span class="pre">absent</span></code>.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -364,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -440,6 +442,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-dstype" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>The type of directory service to work on</p>
+<p><code class="docutils literal notranslate"><span class="pre">management</span></code> is the array-level directory service for the management of the array. <code class="docutils literal notranslate"><span class="pre">nfs</span></code> is the NFS directory service of the server named in <em>nfs_server</em>.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;management&quot;</span></code></p></li>
@@ -523,8 +526,12 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-nfs_server" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 <p><em class="ansible-option-versionadded">added in everpure.flashblade 1.23.0</em></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Name of the internal server</p>
-<p>Only required if <em>nfs</em> is the <em>dstype</em></p>
+<td><div class="ansible-option-cell"><p>Name of the server whose NFS directory service is managed. The array names that directory service <code class="docutils literal notranslate"><span class="pre">&lt;server&gt;_nfs</span></code>.</p>
+<p>For a server in a realm use <code class="docutils literal notranslate"><span class="pre">realm::server</span></code>; the directory service managed is <code class="docutils literal notranslate"><span class="pre">realm::server_nfs</span></code>.</p>
+<p>A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
+<p>If not set or empty, or set to <code class="docutils literal notranslate"><span class="pre">_array_server</span></code>, the NFS directory service of the default server is managed, which is the array-level <code class="docutils literal notranslate"><span class="pre">nfs</span></code>.</p>
+<p>The value is the name of one server. A value that holds a comma is refused, because the array reads it as a list of names.</p>
+<p>Only used when <em>dstype</em> is <code class="docutils literal notranslate"><span class="pre">nfs</span></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -623,7 +630,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Enable existing SMB directory service</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_ds</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">dstypr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smb</span>
+<span class="w">    </span><span class="nt">dstype</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smb</span>
 <span class="w">    </span><span class="nt">enable</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
@@ -650,6 +657,18 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_ds</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">dstype</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs</span>
 <span class="w">    </span><span class="nt">nfs_server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme1</span>
+<span class="w">    </span><span class="nt">enable</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">nis_domain</span><span class="p">:</span><span class="w"> </span><span class="s">"acme.com"</span>
+<span class="w">    </span><span class="nt">nis_servers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"1.1.1.1"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"2.2.2.2"</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-55a68eb5-c785-4720-a2ca-8b03903bf641</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create NFS directory service (NIS based) - server in a realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_ds</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">dstype</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nfs</span>
+<span class="w">    </span><span class="nt">nfs_server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::acme1</span>
 <span class="w">    </span><span class="nt">enable</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">nis_domain</span><span class="p">:</span><span class="w"> </span><span class="s">"acme.com"</span>
 <span class="w">    </span><span class="nt">nis_servers</span><span class="p">:</span>
@@ -711,7 +730,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 

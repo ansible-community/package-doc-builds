@@ -333,7 +333,7 @@
 <h1>everpure.flashblade.purefb_tls_policy module – Manage FlashBlade TLS policies<a class="headerlink" href="#everpure-flashblade-purefb-tls-policy-module-manage-flashblade-tls-policies" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.29.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/everpure/flashblade/">everpure.flashblade collection</a> (version 1.30.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -357,6 +357,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <ul class="simple">
 <li><p>Create, update or delete FlashBlade TLS policies and manage the network interfaces they are applied to.</p></li>
 <li><p>A TLS policy controls the server certificate presented on a network interface, the TLS versions and ciphers permitted, and optional mutual-TLS settings for verifying client certificates.</p></li>
+<li><p>A TLS policy that lives in a realm is addressed by its full name <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>. A policy and the certificate, or certificate group, it names must be in the same realm, or both at array level.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -364,7 +365,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.9</p></li>
-<li><p>py-pure-client</p></li>
+<li><p>py-pure-client &gt;= 1.97.0</p></li>
 <li><p>netaddr</p></li>
 <li><p>datetime</p></li>
 <li><p>pytz</p></li>
@@ -394,8 +395,10 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-appliance_certificate" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the certificate to present as the server certificate during TLS negotiation with clients connecting to network interfaces covered by this policy.</p>
-<p>Required when creating a policy; the array rejects a policy without an appliance certificate. Use <code class="docutils literal notranslate"><span class="pre">global</span></code> for the built-in certificate.</p>
-<p>Set to <code class="docutils literal notranslate"><span class="pre">global</span></code> to reset the policy to the built-in appliance certificate, effectively removing a previously assigned custom certificate.</p>
+<p>Required when creating a policy; the array rejects a policy without an appliance certificate.</p>
+<p><code class="docutils literal notranslate"><span class="pre">global</span></code> is the built-in certificate of the array and can only be used by an array-level policy. Use <code class="docutils literal notranslate"><span class="pre">global</span></code> to create such a policy with the built-in certificate, or to reset one to it, which removes a previously assigned custom certificate.</p>
+<p>A policy that lives in a realm needs a certificate of that realm, written <code class="docutils literal notranslate"><span class="pre">realm::certificate</span></code>. The array refuses <code class="docutils literal notranslate"><span class="pre">global</span></code>, any other array-level certificate and a certificate of another realm for such a policy, and a certificate of a realm for an array-level policy, so the module fails such a task before it changes anything.</p>
+<p>The name is compared with the current certificate without regard to letter case, as the array does.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -519,6 +522,11 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the TLS policy.</p>
+<p>A TLS policy that lives in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::policy</span></code>.</p>
+<p>A realm-scoped administrator must use the realm-qualified name; a bare name is not placed in, or resolved to, the administrator’s realm.</p>
+<p>A policy cannot be created in a realm that does not exist, has been destroyed or is not visible to the credentials in use. Such a task fails before anything is written, in check mode too.</p>
+<p>This is the name of one policy. The array reads <code class="docutils literal notranslate"><span class="pre">*</span></code> in a name as a pattern and a comma as a separator of names, so a name that holds either is refused.</p>
+<p>The policy is found without regard to letter case. The module then uses the name as the array stores it, and creates a new policy in a realm with the realm prefix as the array stores it, because the array compares the realm of a certificate with the realm prefix as it is written in the request.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -530,6 +538,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <p>Omit entirely to leave existing attachments untouched.</p>
 <p>Use an empty list to detach the policy from all interfaces.</p>
 <p>On create, an empty list creates the policy with no interfaces attached; this is equivalent to omitting the parameter.</p>
+<p>A network interface that lives in a realm is named <code class="docutils literal notranslate"><span class="pre">realm::interface</span></code> and must be given in that form.</p>
+<p>Names are compared with the attached interfaces without regard to letter case, as the array does, and an interface is attached by the name the array stores.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -567,6 +577,8 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of a certificate, or certificate group, used to verify certificates presented by clients when <em>verify_client_certificate_trust</em> is <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
 <p>Set to an empty string (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>) to clear a previously assigned trusted CA reference. This only applies on update; on create an empty string is treated the same as omitting the parameter.</p>
+<p>For a policy that lives in a realm, name a certificate or certificate group of that realm, written <code class="docutils literal notranslate"><span class="pre">realm::name</span></code>. An array-level policy can only use an array-level one. The module fails a task that names one from another scope before it changes anything.</p>
+<p>The name is compared with the current reference without regard to letter case, as the array does.</p>
 <p>Requires Purity//FB REST API 2.18 or later.</p>
 </div></td>
 </tr>
@@ -647,11 +659,21 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
-<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Reset appliance cert to the built-in global cert and clear the trusted CA</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Reset an array-level policy to the built-in global cert and clear the trusted CA</span>
 <span class="w">  </span><span class="nt">everpure.flashblade.purefb_tls_policy</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secure_data_plane</span>
 <span class="w">    </span><span class="nt">appliance_certificate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">global</span>
 <span class="w">    </span><span class="nt">trusted_client_certificate_authority</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
+<span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
+<span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a TLS policy in a realm with a certificate and a trusted CA group of that realm</span>
+<span class="w">  </span><span class="nt">everpure.flashblade.purefb_tls_policy</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::data-tls</span>
+<span class="w">    </span><span class="nt">appliance_certificate</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::tls-cert</span>
+<span class="w">    </span><span class="nt">trusted_client_certificate_authority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">realm1::corp-ca-group</span>
+<span class="w">    </span><span class="nt">verify_client_certificate_trust</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">min_tls_version</span><span class="p">:</span><span class="w"> </span><span class="s">'1.2'</span>
 <span class="w">    </span><span class="nt">fb_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.2</span>
 <span class="w">    </span><span class="nt">api_token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T-68618f31-0c9e-4e57-aa44-5306a2cf10e3</span>
 
@@ -666,7 +688,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 <section id="authors">
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
-<li><p>Pure Storage Ansible Team (&#64;avk)</p></li>
+<li><p>Everpure Ansible Team (&#64;avk)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -693,7 +715,7 @@ see <a class="reference internal" href="#ansible-collections-everpure-flashblade
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 02, 2026.
+      <span class="lastupdated">Last updated on Dec 03, 2026.
       </span></p>
   </div>
 
