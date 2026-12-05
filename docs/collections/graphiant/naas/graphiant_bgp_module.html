@@ -330,7 +330,7 @@
 <h1>graphiant.naas.graphiant_bgp module – Manage Graphiant BGP peering, routing policies, and route aggregations<a class="headerlink" href="#graphiant-naas-graphiant-bgp-module-manage-graphiant-bgp-peering-routing-policies-and-route-aggregations" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/graphiant/naas/">graphiant.naas collection</a> (version 26.10.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/graphiant/naas/">graphiant.naas collection</a> (version 26.11.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -369,7 +369,7 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.7</p></li>
-<li><p>graphiant-sdk &gt;= 26.10.0</p></li>
+<li><p>graphiant-sdk &gt;= 26.11.0</p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -478,7 +478,7 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <a class="ansibleOptionLink" href="#parameter-vault_bgp_peering_md5_passwords" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Dict of device name to BGP neighbor address to MD5 password (configure only).</p>
-<p>Fills a neighbor’s MD5 password from Ansible Vault only when <code class="docutils literal notranslate"><span class="pre">md5Password</span></code> is null/absent in the config file; a non-null value in the config always wins.</p>
+<p>Fills a neighbor’s MD5 password from Ansible Vault only when <code class="docutils literal notranslate"><span class="pre">md5Password</span></code> is null/omitted in the config file; a non-null value in the config always wins.</p>
 <p>Pass from playbook vars loaded from an encrypted <em>vault_secrets.yml</em>; secrets stay in memory.</p>
 <p>Keys must match the device name and the neighbor <code class="docutils literal notranslate"><span class="pre">remoteIpv4Address</span></code> in the BGP config.</p>
 <p class="ansible-option-line"><strong class="ansible-option-default-bold">Default:</strong> <code class="ansible-option-default docutils literal notranslate"><span class="pre">{}</span></code></p>
@@ -533,6 +533,36 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <li><p>(<code class="docutils literal notranslate"><span class="pre">ipv4InboundFilter</span></code>, <code class="docutils literal notranslate"><span class="pre">ipv4OutboundFilter</span></code>, <code class="docutils literal notranslate"><span class="pre">ipv6InboundFilter</span></code>, <code class="docutils literal notranslate"><span class="pre">ipv6OutboundFilter</span></code>)</p></li>
 <li><p>to <code class="docutils literal notranslate"><span class="pre">absent</span></code> to detach just that routing policy while keeping the neighbor and its other settings.</p></li>
 <li><p>Omitting a filter field leaves the currently attached policy unchanged.</p></li>
+<li><p>Idempotent updates: the module reads each device’s live BGP state and pushes only what differs.</p></li>
+<li><p>Updating an existing neighbor sends only the fields you set in the config, so timers, BFD,</p></li>
+<li><p>communities and any other unspecified settings are left as-is -- a partial update never resets</p></li>
+<li><p>them. Defaults (for example <code class="docutils literal notranslate"><span class="pre">holdTimer</span></code> 90, <code class="docutils literal notranslate"><span class="pre">keepaliveTimer</span></code> 30) are applied only when the</p></li>
+<li><p>neighbor does not yet exist on the device. The same applies to route aggregations: an existing</p></li>
+<li><p>aggregation keeps the <code class="docutils literal notranslate"><span class="pre">asSet</span></code>/<code class="docutils literal notranslate"><span class="pre">summaryOnly</span></code> flags you omit.</p></li>
+<li><p>Omitting a field leaves the current value unchanged. Setting <code class="docutils literal notranslate"><span class="pre">holdTimer</span></code>, <code class="docutils literal notranslate"><span class="pre">keepaliveTimer</span></code> or</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ebgpMultiHop</span></code> to <code class="docutils literal notranslate"><span class="pre">null</span></code> resets it to its default idempotently (for example <code class="docutils literal notranslate"><span class="pre">holdTimer:</span> <span class="pre">null</span></code></p></li>
+<li><p>-&gt; 90). A boolean field (<code class="docutils literal notranslate"><span class="pre">bfd</span></code>, <code class="docutils literal notranslate"><span class="pre">sendCommunity</span></code>, <code class="docutils literal notranslate"><span class="pre">asOverride</span></code>,</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">remotePrivateAs</span></code>) has no meaningful <code class="docutils literal notranslate"><span class="pre">null</span></code> and is rejected with a clear error -- omit it to leave</p></li>
+<li><p>it unchanged, or write <code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code> -- which stops an undefined Jinja2 variable that renders to</p></li>
+<li><p>null from silently toggling a feature (for example turning BFD off). <code class="docutils literal notranslate"><span class="pre">null</span></code> on any other field</p></li>
+<li><p>(<code class="docutils literal notranslate"><span class="pre">allowAsIn</span></code>, <code class="docutils literal notranslate"><span class="pre">minimumInterval</span></code>, <code class="docutils literal notranslate"><span class="pre">localMultiplier</span></code>, …) is treated the same as omitting it.</p></li>
+<li><p>A change to a single BFD sub-field (for example <code class="docutils literal notranslate"><span class="pre">minimumInterval</span></code> with no <code class="docutils literal notranslate"><span class="pre">bfd</span></code> key) on a</p></li>
+<li><p>neighbor that has BFD on is detected and pushed as the bare <code class="docutils literal notranslate"><span class="pre">bfd</span></code> payload the device merges,</p></li>
+<li><p>without turning BFD off.</p></li>
+<li><p>Detach Policies touches only routing-policy attachments: it nulls the named filter fields -- or</p></li>
+<li><p>all four inbound/outbound IPv4 and IPv6 policies when the neighbor lists no filter fields -- and</p></li>
+<li><p>leaves timers, BFD and every other neighbor setting unchanged. Detaching a policy from a neighbor</p></li>
+<li><p>that is not present on the device is a no-op and reports no change. Detach also leaves route</p></li>
+<li><p>aggregations untouched -- a detach config that lists <code class="docutils literal notranslate"><span class="pre">bgpAggregations</span></code> does not create them.</p></li>
+<li><p>On detach a filter field’s value is ignored -- listing <code class="docutils literal notranslate"><span class="pre">ipv4OutboundFilter</span></code> (with any value)</p></li>
+<li><p>detaches whatever outbound policy is currently attached, not only a specifically-named one.</p></li>
+<li><p>BGP MD5 password: the device returns the configured value, so <code class="docutils literal notranslate"><span class="pre">md5Password</span></code> is compared like any</p></li>
+<li><p>other field and pushed only when it changes (including when first adding a password to an</p></li>
+<li><p>existing neighbor). A configure that omits <code class="docutils literal notranslate"><span class="pre">md5Password</span></code> (or leaves it null or blank) leaves any</p></li>
+<li><p>existing password untouched; set it to <code class="docutils literal notranslate"><span class="pre">absent</span></code> to remove the password from the neighbor. Changing</p></li>
+<li><p>or removing an MD5 password resets the BGP session. The secret is redacted in logs and in <code class="docutils literal notranslate"><span class="pre">--diff</span></code>.</p></li>
+<li><p>Because <code class="docutils literal notranslate"><span class="pre">absent</span></code> is the removal sentinel (matched case-insensitively after trimming spaces, so</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Absent</span></code> or <code class="docutils literal notranslate"> <span class="pre">ABSENT</span> </code> also remove it), it cannot be used as a literal MD5 password.</p></li>
 <li><p>Config-file fields use camelCase (e.g. <code class="docutils literal notranslate"><span class="pre">remoteIpv4Address</span></code>, <code class="docutils literal notranslate"><span class="pre">peerAs</span></code>, <code class="docutils literal notranslate"><span class="pre">lanSegment</span></code>, <code class="docutils literal notranslate"><span class="pre">bgpAggregations</span></code>).</p></li>
 <li><p>The original snake_case field names (<code class="docutils literal notranslate"><span class="pre">remote_ipv4_address</span></code>, <code class="docutils literal notranslate"><span class="pre">peer_as</span></code>, …) are still accepted as</p></li>
 <li><p>aliases for backward compatibility; when both forms are given the camelCase value wins.</p></li>
@@ -587,7 +617,7 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <span class="w">    </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="s">"</span><span class="cp">{{</span> <span class="nv">graphiant_host</span> <span class="cp">}}</span><span class="s">"</span>
 <span class="w">    </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="s">"</span><span class="cp">{{</span> <span class="nv">graphiant_username</span> <span class="cp">}}</span><span class="s">"</span>
 <span class="w">    </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="s">"</span><span class="cp">{{</span> <span class="nv">graphiant_password</span> <span class="cp">}}</span><span class="s">"</span>
-<span class="w">    </span><span class="c1"># Leave md5Password null/absent in the config; vault fills it per device -&gt; neighbor address.</span>
+<span class="w">    </span><span class="c1"># Leave md5Password null/omitted in the config; vault fills it per device -&gt; neighbor address.</span>
 <span class="w">    </span><span class="nt">vault_bgp_peering_md5_passwords</span><span class="p">:</span><span class="w"> </span><span class="s">"</span><span class="cp">{{</span> <span class="nv">vault_bgp_peering_md5_passwords</span> <span class="o">|</span> <span class="nf">default</span><span class="o">({})</span> <span class="cp">}}</span><span class="s">"</span>
 <span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bgp_result</span>
 
@@ -757,7 +787,7 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 04, 2026.
+      <span class="lastupdated">Last updated on Dec 05, 2026.
       </span></p>
   </div>
 

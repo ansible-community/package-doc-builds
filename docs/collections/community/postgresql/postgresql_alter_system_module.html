@@ -355,7 +355,7 @@
 <h1>community.postgresql.postgresql_alter_system module – Change a PostgreSQL server configuration parameter<a class="headerlink" href="#community-postgresql-postgresql-alter-system-module-change-a-postgresql-server-configuration-parameter" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/postgresql/">community.postgresql collection</a> (version 5.1.3).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/postgresql/">community.postgresql collection</a> (version 5.1.4).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -540,7 +540,9 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 </div></td>
 <td><div class="ansible-option-cell"><p>Parameter value to set.</p>
 <p>Specify the value in appropriate units!</p>
-<p>For memory-related parameters of type integer, it is <code class="docutils literal notranslate"><span class="pre">kB</span></code>, <code class="docutils literal notranslate"><span class="pre">MB</span></code>, <code class="docutils literal notranslate"><span class="pre">GB</span></code>, and <code class="docutils literal notranslate"><span class="pre">TB</span></code>.</p>
+<p>For memory-related parameters of type integer, it is <code class="docutils literal notranslate"><span class="pre">B</span></code>, <code class="docutils literal notranslate"><span class="pre">kB</span></code>, <code class="docutils literal notranslate"><span class="pre">MB</span></code>, <code class="docutils literal notranslate"><span class="pre">GB</span></code>, and <code class="docutils literal notranslate"><span class="pre">TB</span></code>.</p>
+<p>For time-related parameters, it is <code class="docutils literal notranslate"><span class="pre">us</span></code>, <code class="docutils literal notranslate"><span class="pre">ms</span></code>, <code class="docutils literal notranslate"><span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">min</span></code>, <code class="docutils literal notranslate"><span class="pre">h</span></code>, and <code class="docutils literal notranslate"><span class="pre">d</span></code>.</p>
+<p>Fractional values such as <code class="ansible-value docutils literal notranslate"><span class="pre">1.5MB</span></code> are accepted. PostgreSQL rounds a value given with a unit to a multiple of the next smaller unit, for example <code class="ansible-value docutils literal notranslate"><span class="pre">1.0001GB</span></code> to <code class="ansible-value docutils literal notranslate"><span class="pre">1024MB</span></code>, then rounds the value of an integer parameter to a whole number of the unit shown in <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_settings</span></code>. The module compares values the same way.</p>
 <p>Use <code class="ansible-value docutils literal notranslate"><span class="pre">_RESET</span></code> to run the <code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">SYSTEM</span> <span class="pre">RESET</span> <span class="pre">param</span></code> which will remove a corresponding entry from <code class="docutils literal notranslate"><span class="pre">postgresql.auto.conf</span></code>. Always returns <code class="docutils literal notranslate"><span class="pre">changed=True</span></code>.</p>
 <p>For boolean parameters, pass the <code class="ansible-value docutils literal notranslate"><span class="pre">&quot;on&quot;</span></code> or <code class="ansible-value docutils literal notranslate"><span class="pre">&quot;off&quot;</span></code> string.</p>
 </div></td>
@@ -574,6 +576,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <p>For all other values, the module compares the desired value against the current setting in <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_settings</span></code> and reports changed=false when they match.</p>
 <p>When the parameter waits for a restart (<code class="docutils literal notranslate"><span class="pre">pending_restart=true</span></code>), the module compares the desired value against the last entry in <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_file_settings</span></code> instead, because <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_settings</span></code> still shows the running value. If the session cannot read <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_file_settings</span></code>, the module uses the running value and can report changed=true until PostgreSQL is restarted.</p>
 <p>When the parameter is set for the role or the database the module connects to, for all roles, for the connection or for the session, <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_settings</span></code> shows that value. The module then compares the desired value against the last entry in <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_file_settings</span></code>, or against the default value if there is none. If the session cannot read <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_file_settings</span></code>, the module warns and uses the value <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_settings</span></code> shows.</p>
+<p>While <code class="docutils literal notranslate"><span class="pre">archive_mode</span></code> is off, <code class="docutils literal notranslate"><span class="pre">pg_catalog.pg_settings</span></code> shows <code class="docutils literal notranslate"><span class="pre">archive_command</span></code> as <code class="docutils literal notranslate"><span class="pre">(disabled\</span></code>). The module then uses the value the server applies, from the configuration files or the command line (<code class="docutils literal notranslate"><span class="pre">reset_val</span></code>), both to compare it with the desired value and in the returned <code class="docutils literal notranslate"><span class="pre">diff</span></code>.</p>
 </div></td>
 <td><div class="ansible-option-cell"><p>When run twice in a row outside check mode, with the same arguments, the second invocation indicates no change.</p>
 <p>This assumes that the system controlled/queried by the module has not changed in a relevant way.</p>
@@ -687,6 +690,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <h3>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p>Andrew Klychkov (&#64;Andersson007)</p></li>
+<li><p>Daniele Giudice (&#64;RealGreenDragon)</p></li>
 </ul>
 </section>
 <section id="collection-links">
@@ -715,7 +719,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 04, 2026.
+      <span class="lastupdated">Last updated on Dec 05, 2026.
       </span></p>
   </div>
 

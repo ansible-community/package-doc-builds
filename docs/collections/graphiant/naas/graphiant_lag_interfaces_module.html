@@ -330,7 +330,7 @@
 <h1>graphiant.naas.graphiant_lag_interfaces module – Manage Graphiant LAG (Link Aggregation Group) configuration<a class="headerlink" href="#graphiant-naas-graphiant-lag-interfaces-module-manage-graphiant-lag-link-aggregation-group-configuration" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/graphiant/naas/">graphiant.naas collection</a> (version 26.10.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/graphiant/naas/">graphiant.naas collection</a> (version 26.11.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -357,9 +357,8 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <ul class="simple">
 <li><p>This module provides comprehensive LAG management for Graphiant Edge and Gateway devices.</p></li>
 <li><p>Supports configuring and deconfiguring LAGs, adding/removing LAG members, updating LACP settings, and managing LAG subinterfaces (VLANs).</p></li>
-<li><p>All operations use Jinja2 templates for consistent configuration deployment.</p></li>
 <li><p>Configuration files support Jinja2 templating for dynamic generation.</p></li>
-<li><p>All operations except <code class="ansible-value docutils literal notranslate"><span class="pre">configure</span></code> are idempotent; <code class="ansible-value docutils literal notranslate"><span class="pre">configure</span></code> is not - see Idempotency Details below.</p></li>
+<li><p>All operations are idempotent - see Idempotency Details below.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -367,7 +366,7 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
 <li><p>python &gt;= 3.7</p></li>
-<li><p>graphiant-sdk &gt;= 26.10.0</p></li>
+<li><p>graphiant-sdk &gt;= 26.11.0</p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -508,10 +507,12 @@ see <a class="reference internal" href="#ansible-collections-graphiant-naas-grap
 <p class="admonition-title">Note</p>
 <ul class="simple">
 <li><p>Check mode (<code class="docutils literal notranslate"><span class="pre">--check</span></code>): No config is pushed; payloads that would be pushed are logged with <code class="docutils literal notranslate"><span class="pre">[check_mode]</span></code>.</p></li>
+<li><p>Diff mode (<code class="docutils literal notranslate"><span class="pre">--diff</span></code>): Shows per-device before/after for each LAG that changes.</p></li>
 <li><p>LAG Operations:</p></li>
 <li><p>- configure: Configure LAG on physical interfaces (and optionally
-subinterfaces). Creates new LAGs or updates existing ones. Not idempotent - always
-pushes and reports changed=true.</p></li>
+subinterfaces). Creates new LAGs or updates existing ones. Idempotent -
+compares each LAG’s desired config against live state and pushes only
+LAGs that are absent or drifted; unchanged LAGs are skipped.</p></li>
 <li><p>- deconfigure: Delete ALL subinterfaces (if present) and then delete the
 main LAG interface. This is a complete cleanup operation that removes
 everything. Idempotent - skips non-existent LAGs and subinterfaces.</p></li>
@@ -527,7 +528,7 @@ skips non-existent LAGs and subinterfaces.</p></li>
 <li><p>Configuration files support Jinja2 templating syntax for dynamic configuration generation.</p></li>
 <li><p>The module automatically resolves device names to IDs.</p></li>
 <li><p>Idempotency Details:</p></li>
-<li><p><code class="ansible-value docutils literal notranslate"><span class="pre">configure</span></code> only reads existing aliases, to avoid a duplicate-alias API error - not for idempotency. The other operations (see above) do check existing state before pushing. For deconfigure, all existing subinterfaces are automatically detected and deleted before removing the main LAG.</p></li>
+<li><p><code class="ansible-value docutils literal notranslate"><span class="pre">configure</span></code> reads live LAG state (segment, alias, adminStatus, mtu, ipv4/ipv6, LACP, members, subinterfaces) and pushes only LAGs that are absent or drifted; the comparison is biased toward pushing, so any field that cannot be read back is treated as changed and a real change is never silently dropped. The other operations (see above) likewise check existing state before pushing. For deconfigure, all existing subinterfaces are automatically detected and deleted before removing the main LAG.</p></li>
 <li><p>Member interfaces must exist on the device; interface names in the config are resolved to interface IDs via device info.</p></li>
 </ul>
 </div>
@@ -687,7 +688,7 @@ skips non-existent LAGs and subinterfaces.</p></li>
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 04, 2026.
+      <span class="lastupdated">Last updated on Dec 05, 2026.
       </span></p>
   </div>
 
