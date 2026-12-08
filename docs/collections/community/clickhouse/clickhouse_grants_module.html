@@ -354,7 +354,7 @@
 <h1>community.clickhouse.clickhouse_grants module – Manage grants for ClickHouse users and roles<a class="headerlink" href="#community-clickhouse-clickhouse-grants-module-manage-grants-for-clickhouse-users-and-roles" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/clickhouse/">community.clickhouse collection</a> (version 2.4.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/clickhouse/">community.clickhouse collection</a> (version 2.5.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -481,9 +481,9 @@ see <a class="reference internal" href="#ansible-collections-community-clickhous
 <p><em class="ansible-option-versionadded">added in community.clickhouse 2.4.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>A list of privileges to partial revoke from the <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-grantee"><span class="std std-ref"><span class="pre">grantee</span></span></a></strong></code>.</p>
-<p>At this moment this works only with state <code class="docutils literal notranslate"><span class="pre">present</span></code>. State <code class="docutils literal notranslate"><span class="pre">absent</span></code> will not grant any privileges.</p>
 <p>A privilege is only revoked when the <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-grantee"><span class="std std-ref"><span class="pre">grantee</span></span></a></strong></code> actually holds it, either from an earlier run or because it is granted by <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-privileges"><span class="std std-ref"><span class="pre">privileges</span></span></a></strong></code> in the same task.</p>
-<p>Removing an entry from this list does not grant the privilege back. Add it to <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-privileges"><span class="std std-ref"><span class="pre">privileges</span></span></a></strong></code> to restore it.</p>
+<p>Removing an entry from this list does not grant the privilege back. Use <code class="docutils literal notranslate"><span class="pre">state=absent</span></code> with the entry to remove the partial revoke.</p>
+<p>Since collection version 2.5.0, with <code class="docutils literal notranslate"><span class="pre">state=absent</span></code>, a partial revoke is removed only when it exists on exactly the listed object, privilege, and columns. The grant option of the parent privilege is restored as well.</p>
 <p>Partial revokes are not represented in the <code class="ansible-return-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-return-diff"><span class="std std-ref"><span class="pre">diff</span></span></a></code> return value.</p>
 </div></td>
 </tr>
@@ -493,7 +493,7 @@ see <a class="reference internal" href="#ansible-collections-community-clickhous
 </div></td>
 <td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>The database object to revoke privileges from.</p>
 <p>Use <code class="docutils literal notranslate"><span class="pre">*.*</span></code> for global privileges, <code class="docutils literal notranslate"><span class="pre">database.*</span></code> for all tables in a database, and <code class="docutils literal notranslate"><span class="pre">database.table</span></code> for a specific table.</p>
-<p>When passed single element like <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">POSTGRES</span></code> access_object will be used ex. privs READ .</p>
+<p>A single element like <code class="docutils literal notranslate"><span class="pre">*</span></code> or <code class="docutils literal notranslate"><span class="pre">POSTGRES</span></code> is an access object, ex. for the <code class="docutils literal notranslate"><span class="pre">READ</span></code> privilege. Such objects are supported in ClickHouse version 25.8 or later.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
@@ -549,7 +549,7 @@ see <a class="reference internal" href="#ansible-collections-community-clickhous
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>If <code class="docutils literal notranslate"><span class="pre">present</span></code>, the module will grant or update privileges.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">absent</span></code>, the module will revoke all privileges from the <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-grantee"><span class="std std-ref"><span class="pre">grantee</span></span></a></strong></code>.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">absent</span></code>, the module will revoke all privileges from the <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-grantee"><span class="std std-ref"><span class="pre">grantee</span></span></a></strong></code>, unless <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-clickhouse-clickhouse-grants-module-parameter-partial-revokes"><span class="std std-ref"><span class="pre">partial_revokes</span></span></a></strong></code> is specified. Then only the listed partial revokes are removed.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">&quot;present&quot;</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
@@ -704,6 +704,15 @@ see <a class="reference internal" href="#ansible-collections-community-clickhous
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">object</span><span class="p">:</span><span class="w"> </span><span class="s">'bar.foo'</span>
 <span class="w">        </span><span class="nt">privs</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SELECT</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Remove the partial revoke, other privileges stay in place</span>
+<span class="w">  </span><span class="nt">community.clickhouse.clickhouse_grants</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">absent</span>
+<span class="w">    </span><span class="nt">grantee</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">david</span>
+<span class="w">    </span><span class="nt">partial_revokes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">object</span><span class="p">:</span><span class="w"> </span><span class="s">'bar.foo'</span>
+<span class="w">        </span><span class="nt">privs</span><span class="p">:</span>
+<span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SELECT</span>
 </pre></div>
 </div>
 </section>
@@ -790,7 +799,7 @@ see <a class="reference internal" href="#ansible-collections-community-clickhous
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 07, 2026.
+      <span class="lastupdated">Last updated on Dec 08, 2026.
       </span></p>
   </div>
 
