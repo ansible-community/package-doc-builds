@@ -355,7 +355,7 @@
 <h1>community.postgresql.postgresql_query module – Run PostgreSQL queries<a class="headerlink" href="#community-postgresql-postgresql-query-module-run-postgresql-queries" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/postgresql/">community.postgresql collection</a> (version 5.1.4).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/community/postgresql/">community.postgresql collection</a> (version 5.1.5).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -492,7 +492,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <div class="ansibleOptionAnchor" id="parameter-named_args"></div><p class="ansible-option-title" id="ansible-collections-community-postgresql-postgresql-query-module-parameter-named-args"><strong>named_args</strong></p>
 <a class="ansibleOptionLink" href="#parameter-named_args" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Dictionary of key-value arguments to pass to the query. When the value is a list, it will be converted to PostgreSQL array.</p>
+<td><div class="ansible-option-cell"><p>Dictionary of key-value arguments to pass to the query. When the value is a list, it will be converted to PostgreSQL array. A value that is a list of lists becomes a multidimensional array, so the value <code class="ansible-value docutils literal notranslate"><span class="pre">[[1,</span> <span class="pre">2],</span> <span class="pre">[3,</span> <span class="pre">4]]</span></code> is one 2-dimensional argument. A list that only contains another list is passed as the inner list.</p>
 <p>Mutually exclusive with <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-parameter-positional-args"><span class="std std-ref"><span class="pre">positional_args</span></span></a></strong></code>.</p>
 </div></td>
 </tr>
@@ -500,15 +500,16 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <div class="ansibleOptionAnchor" id="parameter-positional_args"></div><p class="ansible-option-title" id="ansible-collections-community-postgresql-postgresql-query-module-parameter-positional-args"><strong>positional_args</strong></p>
 <a class="ansibleOptionLink" href="#parameter-positional_args" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=any</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>List of values to be passed as positional arguments to the query. When the value is a list, it will be converted to PostgreSQL array.</p>
+<td><div class="ansible-option-cell"><p>List of values to be passed as positional arguments to the query. When the value is a list, it will be converted to PostgreSQL array. An element that is a list of lists becomes a multidimensional array, so the element <code class="ansible-value docutils literal notranslate"><span class="pre">[[1,</span> <span class="pre">2],</span> <span class="pre">[3,</span> <span class="pre">4]]</span></code> is one 2-dimensional argument. A list that only contains another list is passed as the inner list.</p>
 <p>Mutually exclusive with <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-parameter-named-args"><span class="std std-ref"><span class="pre">named_args</span></span></a></strong></code>.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-query"></div><p class="ansible-option-title" id="ansible-collections-community-postgresql-postgresql-query-module-parameter-query"><strong>query</strong></p>
-<a class="ansibleOptionLink" href="#parameter-query" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">any</span></p>
+<a class="ansibleOptionLink" href="#parameter-query" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">any</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>SQL query string or list of queries to run. Variables can be escaped with psycopg syntax <a class="reference external" href="https://www.psycopg.org/psycopg3/docs/basic/params.html">https://www.psycopg.org/psycopg3/docs/basic/params.html</a>.</p>
+<p>The module fails if the list is empty, or if a query contains no statement (only blanks or comments).</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -517,6 +518,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <p><em class="ansible-option-versionadded">added in community.postgresql 1.0.0</em></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List of schema names to look in.</p>
+<p>Each name follows the rules of the <code class="docutils literal notranslate"><span class="pre">search_path</span></code> setting in <code class="docutils literal notranslate"><span class="pre">postgresql.conf</span></code>. A name without quotes is folded to lower case, a name in double quotes is taken as written (for example <code class="ansible-value docutils literal notranslate"><span class="pre">&quot;MySchema&quot;</span></code>), and <code class="ansible-value docutils literal notranslate"><span class="pre">$user</span></code> stands for the schema named as the current user.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -600,7 +602,8 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <div class="ansibleOptionAnchor" id="attribute-idempotent"></div><p class="ansible-option-title" id="ansible-collections-community-postgresql-postgresql-query-module-attribute-idempotent"><strong>idempotent</strong></p>
 <a class="ansibleOptionLink" href="#attribute-idempotent" title="Permalink to this attribute"></a></div></td>
 <td><div class="ansible-option-cell"><p><strong class="ansible-attribute-support-label">Support: </strong><strong class="ansible-attribute-support-none">none</strong></p>
-<p>The module executes arbitrary user-supplied SQL commands and cannot determine whether a given query would modify state. For non-read-only queries, state change is set based on the PostgreSQL <code class="ansible-return-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-return-statusmessage"><span class="std std-ref"><span class="pre">statusmessage</span></span></a></code> heuristic (e.g., <code class="docutils literal notranslate"><span class="pre">INSERT</span></code>/<code class="docutils literal notranslate"><span class="pre">UPDATE</span></code>/<code class="docutils literal notranslate"><span class="pre">DELETE</span></code> with non-zero affected rows report <code class="docutils literal notranslate"><span class="pre">changed=true</span></code>, regardless of the state which existed before the query execution).</p>
+<p>The module executes arbitrary user-supplied SQL commands and cannot determine whether a given query would modify state. For non-read-only queries, state change is set based on the PostgreSQL <code class="ansible-return-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-return-statusmessage"><span class="std std-ref"><span class="pre">statusmessage</span></span></a></code> heuristic (e.g., <code class="docutils literal notranslate"><span class="pre">INSERT</span></code>/<code class="docutils literal notranslate"><span class="pre">UPDATE</span></code>/<code class="docutils literal notranslate"><span class="pre">DELETE</span></code>/<code class="docutils literal notranslate"><span class="pre">MERGE</span></code> with non-zero affected rows report <code class="docutils literal notranslate"><span class="pre">changed=true</span></code>, regardless of the state which existed before the query execution).</p>
+<p><code class="docutils literal notranslate"><span class="pre">SELECT</span></code> statements that return rows and <code class="docutils literal notranslate"><span class="pre">SHOW</span></code> report <code class="docutils literal notranslate"><span class="pre">changed=false</span></code>. <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">TABLE</span> <span class="pre">AS</span></code>, <code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">INTO</span></code> and <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">MATERIALIZED</span> <span class="pre">VIEW</span></code> report <code class="docutils literal notranslate"><span class="pre">changed=true</span></code>.</p>
 </div></td>
 <td><div class="ansible-option-cell"><p>When run twice in a row outside check mode, with the same arguments, the second invocation indicates no change.</p>
 <p>This assumes that the system controlled/queried by the module has not changed in a relevant way.</p>
@@ -614,6 +617,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <ul class="simple">
+<li><p>Values are returned as Ansible can represent them. <code class="docutils literal notranslate"><span class="pre">numeric</span></code> values are returned as floats and <code class="docutils literal notranslate"><span class="pre">interval</span></code> values as strings, also inside arrays. <code class="docutils literal notranslate"><span class="pre">bytea</span></code>, <code class="docutils literal notranslate"><span class="pre">uuid</span></code>, <code class="docutils literal notranslate"><span class="pre">inet</span></code>, <code class="docutils literal notranslate"><span class="pre">cidr</span></code>, range and multirange values are returned as text, as PostgreSQL prints them, and arrays of them as lists, except that psycopg2 returns arrays of <code class="docutils literal notranslate"><span class="pre">uuid</span></code> and multirange values as a single string, as PostgreSQL prints the array.</p></li>
 <li><p>The default authentication assumes that you are either logging in as or sudo’ing to the <code class="docutils literal notranslate"><span class="pre">postgres</span></code> account on the host.</p></li>
 <li><p>To avoid “Peer authentication failed for user postgres” error, use postgres user as a <em>become_user</em>.</p></li>
 <li><p>This module uses <code class="docutils literal notranslate"><span class="pre">psycopg</span></code>, a Python PostgreSQL database adapter. You must ensure that <code class="docutils literal notranslate"><span class="pre">psycopg2</span> <span class="pre">&gt;=</span> <span class="pre">2.5.1</span></code> or <code class="docutils literal notranslate"><span class="pre">psycopg3</span> <span class="pre">&gt;=</span> <span class="pre">3.1.8</span></code> is installed on the host before using this module.</p></li>
@@ -736,7 +740,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <span class="c1"># You should precheck such a value and define it as NULL when undefined.</span>
 <span class="c1"># For example:</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">When undefined, set to NULL</span>
-<span class="w">  </span><span class="nt">set_fact</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ansible.builtin.set_fact</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">my_var</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NULL</span>
 <span class="w">  </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_var is undefined</span>
 
@@ -784,8 +788,8 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <div class="ansibleOptionAnchor" id="return-query"></div><p class="ansible-option-title" id="ansible-collections-community-postgresql-postgresql-query-module-return-query"><strong>query</strong></p>
 <a class="ansibleOptionLink" href="#return-query" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Executed query.</p>
-<p>When reading several queries from a file, it contains only the last one.</p>
+<td><div class="ansible-option-cell"><p>Executed query, with the arguments substituted.</p>
+<p>When <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-parameter-query"><span class="std std-ref"><span class="pre">query</span></span></a></strong></code> is a list, it contains only the last one. A string with several statements is returned whole.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;SELECT</span> <span class="pre">*</span> <span class="pre">FROM</span> <span class="pre">bar&quot;</span></code></p>
 </div></td>
@@ -795,6 +799,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <a class="ansibleOptionLink" href="#return-query_all_results" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=list</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List containing results of all queries executed (one sublist for every query).</p>
+<p>The result of a query that returns no rows is an empty dictionary.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">[[{&quot;Column&quot;:</span> <span class="pre">&quot;Value1&quot;},</span> <span class="pre">{&quot;Column&quot;:</span> <span class="pre">&quot;Value2&quot;}],</span> <span class="pre">[{&quot;Column&quot;:</span> <span class="pre">&quot;Value1&quot;},</span> <span class="pre">{&quot;Column&quot;:</span> <span class="pre">&quot;Value2&quot;}]]</span></code></p>
 </div></td>
@@ -813,7 +818,8 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <a class="ansibleOptionLink" href="#return-query_result" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=dictionary</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>List of dictionaries in column:value form representing returned rows.</p>
-<p>When running queries from a file, returns result of the last query.</p>
+<p>An empty dictionary when the query returns no rows.</p>
+<p>When <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-parameter-query"><span class="std std-ref"><span class="pre">query</span></span></a></strong></code> is a list, it contains the result of the last one.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">[{&quot;Column&quot;:</span> <span class="pre">&quot;Value1&quot;},</span> <span class="pre">{&quot;Column&quot;:</span> <span class="pre">&quot;Value2&quot;}]</span></code></p>
 </div></td>
@@ -823,8 +829,8 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <a class="ansibleOptionLink" href="#return-rowcount" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Number of produced or affected rows.</p>
-<p>When using a script with multiple queries, it contains a total number of produced or affected rows.</p>
-<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> changed</p>
+<p>When <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-parameter-query"><span class="std std-ref"><span class="pre">query</span></span></a></strong></code> is a list, it contains the total number of produced or affected rows.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">5</span></code></p>
 </div></td>
 </tr>
@@ -833,7 +839,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 <a class="ansibleOptionLink" href="#return-statusmessage" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Attribute containing the message returned by the command.</p>
-<p>When reading several queries from a file, it contains a message of the last one.</p>
+<p>When <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-community-postgresql-postgresql-query-module-parameter-query"><span class="std std-ref"><span class="pre">query</span></span></a></strong></code> is a list, it contains the message of the last one.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;INSERT</span> <span class="pre">0</span> <span class="pre">1&quot;</span></code></p>
 </div></td>
@@ -874,7 +880,7 @@ see <a class="reference internal" href="#ansible-collections-community-postgresq
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 11, 2026.
+      <span class="lastupdated">Last updated on Dec 12, 2026.
       </span></p>
   </div>
 
