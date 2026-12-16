@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="f5networks.f5_modules.bigip_dns_resolver module – Manage DNS resolvers on a BIG-IP" href="bigip_dns_resolver_module.html" />
-    <link rel="prev" title="f5networks.f5_modules.bigip_dns_cache_resolver module – Manage DNS resolver cache configuration on a BIG-IP" href="bigip_dns_cache_resolver_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="f5networks.f5_modules.bigip_dns_cache_validating_resolver module – Manage validating resolver DNS cache configuration on a BIG-IP" href="bigip_dns_cache_validating_resolver_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -332,7 +332,7 @@
 <h1>f5networks.f5_modules.bigip_dns_nameserver module – Manage LTM DNS nameservers on a BIG-IP<a class="headerlink" href="#f5networks-f5-modules-bigip-dns-nameserver-module-manage-ltm-dns-nameservers-on-a-big-ip" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/f5networks/f5_modules/">f5networks.f5_modules collection</a> (version 1.45.0).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/f5networks/f5_modules/">f5networks.f5_modules collection</a> (version 1.46.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -370,6 +370,25 @@ To check whether it is installed, run <code class="code docutils literal notrans
 </div></td>
 <td><div class="ansible-option-cell"><p>Specifies the IP address on which the DNS nameserver (client) or back-end DNS authoritative server (DNS Express server) listens for DNS messages.</p>
 <p>When creating a new nameserver, if this value is not specified, the default is <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-app_service"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-parameter-app-service"><strong>app_service</strong></p>
+<a class="ansibleOptionLink" href="#parameter-app_service" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in f5networks.f5_modules 1.43.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Specifies the name of the application service to which the nameserver belongs.</p>
+<p>If the <code class="docutils literal notranslate"><span class="pre">strict-updates</span></code> option is enabled on the application service that owns the nameserver, only that application service can modify or delete the nameserver.</p>
+<p>To remove the nameserver from its application service, specify an empty string or <code class="docutils literal notranslate"><span class="pre">none</span></code>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-description"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-parameter-description"><strong>description</strong></p>
+<a class="ansibleOptionLink" href="#parameter-description" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<p><em class="ansible-option-versionadded">added in f5networks.f5_modules 1.43.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Specifies a user-defined description of the nameserver.</p>
+<p>To remove the description, specify an empty string or <code class="docutils literal notranslate"><span class="pre">none</span></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -449,7 +468,9 @@ To check whether it is installed, run <code class="code docutils literal notrans
 <div class="ansibleOptionAnchor" id="parameter-provider/timeout"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-parameter-provider-timeout"><strong>timeout</strong></p>
 <a class="ansibleOptionLink" href="#parameter-provider/timeout" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
 </div></td>
-<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Specifies the timeout in seconds for communicating with the network device for either connecting or sending commands. If the timeout is exceeded before the operation is completed, the module will error.</p>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Specifies the timeout in seconds for HTTP requests to the BIG-IP or the BIG-IQ. If the timeout is exceeded before the operation is completed, the module will error.</p>
+<p>If set, the value also sets the lifetime of the authentication token on the device.</p>
+<p>You may omit this option by setting the environment variable <code class="docutils literal notranslate"><span class="pre">F5_TIMEOUT</span></code> to an integer number of seconds.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
@@ -501,6 +522,16 @@ To check whether it is installed, run <code class="code docutils literal notrans
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-session_timeout"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-parameter-session-timeout"><strong>session_timeout</strong></p>
+<a class="ansibleOptionLink" href="#parameter-session_timeout" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+<p><em class="ansible-option-versionadded">added in f5networks.f5_modules 1.43.0</em></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Overrides the timeout in seconds for HTTP requests to the BIG-IP or the BIG-IQ for this task.</p>
+<p>If not set, the module default timeout is used when the module defines one. Otherwise the provider <code class="docutils literal notranslate"><span class="pre">timeout</span></code> is used, then the environment variable <code class="docutils literal notranslate"><span class="pre">F5_TIMEOUT</span></code>, then 120 seconds.</p>
+<p>The token lifetime is the longer of this value and the provider <code class="docutils literal notranslate"><span class="pre">timeout</span></code>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -513,7 +544,7 @@ To check whether it is installed, run <code class="code docutils literal notrans
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-tsig_key"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-parameter-tsig-key"><strong>tsig_key</strong></p>
 <a class="ansibleOptionLink" href="#parameter-tsig_key" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -549,6 +580,29 @@ To check whether it is installed, run <code class="code docutils literal notrans
 <span class="w">      </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb.mydomain.com</span>
 <span class="w">      </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
 <span class="w">  </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create a nameserver with a description, TSIG key, and application service</span>
+<span class="w">  </span><span class="nt">bigip_dns_nameserver</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10.10.10.10</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Primary DNS Express server</span>
+<span class="w">    </span><span class="nt">tsig_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">axfr_key</span>
+<span class="w">    </span><span class="nt">app_service</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/Common/foo.app/foo</span>
+<span class="w">    </span><span class="nt">provider</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secret</span>
+<span class="w">      </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb.mydomain.com</span>
+<span class="w">      </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
+<span class="w">  </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Remove the description from a nameserver</span>
+<span class="w">  </span><span class="nt">bigip_dns_nameserver</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+<span class="w">    </span><span class="nt">provider</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secret</span>
+<span class="w">      </span><span class="nt">server</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb.mydomain.com</span>
+<span class="w">      </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">admin</span>
+<span class="w">  </span><span class="nt">delegate_to</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
 </pre></div>
 </div>
 </section>
@@ -569,6 +623,24 @@ To check whether it is installed, run <code class="code docutils literal notrans
 <td><div class="ansible-option-cell"><p>Address which the nameserver listens for DNS messages.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> changed</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;127.0.0.1&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-app_service"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-return-app-service"><strong>app_service</strong></p>
+<a class="ansibleOptionLink" href="#return-app_service" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>The application service to which the nameserver belongs.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> changed</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;/Common/foo.app/foo&quot;</span></code></p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-description"></div><p class="ansible-option-title" id="ansible-collections-f5networks-f5-modules-bigip-dns-nameserver-module-return-description"><strong>description</strong></p>
+<a class="ansibleOptionLink" href="#return-description" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>The description of the nameserver.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> changed</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;Primary</span> <span class="pre">DNS</span> <span class="pre">Express</span> <span class="pre">server&quot;</span></code></p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -605,7 +677,7 @@ To check whether it is installed, run <code class="code docutils literal notrans
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="bigip_dns_cache_resolver_module.html" class="btn btn-neutral float-left" title="f5networks.f5_modules.bigip_dns_cache_resolver module – Manage DNS resolver cache configuration on a BIG-IP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bigip_dns_cache_validating_resolver_module.html" class="btn btn-neutral float-left" title="f5networks.f5_modules.bigip_dns_cache_validating_resolver module – Manage validating resolver DNS cache configuration on a BIG-IP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="bigip_dns_resolver_module.html" class="btn btn-neutral float-right" title="f5networks.f5_modules.bigip_dns_resolver module – Manage DNS resolvers on a BIG-IP" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -613,7 +685,7 @@ To check whether it is installed, run <code class="code docutils literal notrans
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 15, 2026.
+      <span class="lastupdated">Last updated on Dec 16, 2026.
       </span></p>
   </div>
 
