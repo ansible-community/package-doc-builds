@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="splunk.es.splunk_correlation_searches module – Splunk Enterprise Security Correlation searches resource module" href="splunk_correlation_searches_module.html" />
-    <link rel="prev" title="splunk.es.splunk_adaptive_response_notable_events module – Manage Adaptive Responses notable events resource module" href="splunk_adaptive_response_notable_events_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
+    <link rel="prev" title="splunk.es.splunk_asset_identity_source_info module – Read source settings and precedence for Splunk ES assets and identities" href="splunk_asset_identity_source_info_module.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 <script src="https://www.redhat.com/dtm.js"></script>
 
 
@@ -332,7 +332,7 @@
 <h1>splunk.es.splunk_correlation_search_info module – Gather information about Splunk Enterprise Security Correlation Searches<a class="headerlink" href="#splunk-es-splunk-correlation-search-info-module-gather-information-about-splunk-enterprise-security-correlation-searches" title="Link to this heading"></a></h1>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/splunk/es/">splunk.es collection</a> (version 6.0.1).</p>
+<p>This module is part of the <a class="reference external" href="https://galaxy.ansible.com/ui/repo/published/splunk/es/">splunk.es collection</a> (version 7.0.0).</p>
 <p>You might already have this collection installed if you are using the <code class="docutils literal notranslate"><span class="pre">ansible</span></code> package.
 It is not included in <code class="docutils literal notranslate"><span class="pre">ansible-core</span></code>.
 To check whether it is installed, run <code class="code docutils literal notranslate"><span class="pre">ansible-galaxy</span> <span class="pre">collection</span> <span class="pre">list</span></code>.</p>
@@ -370,6 +370,22 @@ To check whether it is installed, run <code class="code docutils literal notrans
 </thead>
 <tbody>
 <tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-enrich_annotations"></div><p class="ansible-option-title" id="ansible-collections-splunk-es-splunk-correlation-search-info-module-parameter-enrich-annotations"><strong>enrich_annotations</strong></p>
+<a class="ansibleOptionLink" href="#parameter-enrich_annotations" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Retrieve MITRE ATT&amp;CK technique names and tactics from the Splunk MITRE lookup.</p>
+<p>Requires permission to run searches and read <code class="docutils literal notranslate"><span class="pre">mitre_attack_lookup</span></code>.</p>
+<p>Runs one additional lookup search when technique IDs exist. This can increase execution time.</p>
+<p>If enrichment fails, return the saved configuration with a warning and omit enrichment output.</p>
+<p>Native technique names and tactic values are returned without changes.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-default-bold docutils literal notranslate"><strong><span class="pre">false</span></strong></code> <span class="ansible-option-choices-default-mark">← (default)</span></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">true</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-splunk-es-splunk-correlation-search-info-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -382,7 +398,17 @@ To check whether it is installed, run <code class="code docutils literal notrans
 </section>
 <section id="examples">
 <h2><a class="toc-backref" href="#id3" role="doc-backlink">Examples</a><a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
-<div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Query specific correlation search by name</span>
+<div class="highlight-yaml+jinja notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Query MITRE ATT&amp;CK details</span>
+<span class="w">  </span><span class="nt">splunk.es.splunk_correlation_search_info</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Detect</span><span class="nv"> </span><span class="s">Lateral</span><span class="nv"> </span><span class="s">Movement</span><span class="nv"> </span><span class="s">via</span><span class="nv"> </span><span class="s">SMB"</span>
+<span class="w">    </span><span class="nt">enrich_annotations</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">enriched_search</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Display MITRE ATT&amp;CK details</span>
+<span class="w">  </span><span class="nt">ansible.builtin.debug</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">var</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">enriched_search.mitre_attack_details</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Query specific correlation search by name</span>
 <span class="w">  </span><span class="nt">splunk.es.splunk_correlation_search_info</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"Brute</span><span class="nv"> </span><span class="s">Force</span><span class="nv"> </span><span class="s">Access</span><span class="nv"> </span><span class="s">Behavior</span><span class="nv"> </span><span class="s">Detected"</span>
 <span class="w">  </span><span class="nt">register</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">result</span>
@@ -436,6 +462,19 @@ To check whether it is installed, run <code class="code docutils literal notrans
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
 </div></td>
 </tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="return-mitre_attack_details"></div><p class="ansible-option-title" id="ansible-collections-splunk-es-splunk-correlation-search-info-module-return-mitre-attack-details"><strong>mitre_attack_details</strong></p>
+<a class="ansibleOptionLink" href="#return-mitre_attack_details" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Technique details for each search, with search names as dictionary keys.</p>
+<p>Each value is a list of dictionaries with <code class="docutils literal notranslate"><span class="pre">technique_id</span></code>, <code class="docutils literal notranslate"><span class="pre">technique_name</span></code>, and <code class="docutils literal notranslate"><span class="pre">tactics</span></code>.</p>
+<p>Unmatched IDs have a null <code class="docutils literal notranslate"><span class="pre">technique_name</span></code> and an empty <code class="docutils literal notranslate"><span class="pre">tactics</span></code> list.</p>
+<p>Searches without technique IDs have empty lists. A missing search returns an empty dictionary.</p>
+<p>The raw <code class="docutils literal notranslate"><span class="pre">correlation_searches</span></code> response remains unchanged.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when enrich_annotations is true and enrichment succeeds</p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">{&quot;Ansible</span> <span class="pre">Test</span> <span class="pre">Info&quot;:</span> <span class="pre">[{&quot;tactics&quot;:</span> <span class="pre">[&quot;execution&quot;],</span> <span class="pre">&quot;technique_id&quot;:</span> <span class="pre">&quot;T1059.001&quot;,</span> <span class="pre">&quot;technique_name&quot;:</span> <span class="pre">&quot;PowerShell&quot;}]}</span></code></p>
+</div></td>
+</tr>
 </tbody>
 </table>
 <section id="authors">
@@ -460,7 +499,7 @@ To check whether it is installed, run <code class="code docutils literal notrans
           
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="splunk_adaptive_response_notable_events_module.html" class="btn btn-neutral float-left" title="splunk.es.splunk_adaptive_response_notable_events module – Manage Adaptive Responses notable events resource module" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="splunk_asset_identity_source_info_module.html" class="btn btn-neutral float-left" title="splunk.es.splunk_asset_identity_source_info module – Read source settings and precedence for Splunk ES assets and identities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="splunk_correlation_searches_module.html" class="btn btn-neutral float-right" title="splunk.es.splunk_correlation_searches module – Splunk Enterprise Security Correlation searches resource module" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
@@ -468,7 +507,7 @@ To check whether it is installed, run <code class="code docutils literal notrans
 
   <div role="contentinfo">
     <p>&#169; Copyright Ansible project contributors.
-      <span class="lastupdated">Last updated on Dec 16, 2026.
+      <span class="lastupdated">Last updated on Dec 17, 2026.
       </span></p>
   </div>
 
